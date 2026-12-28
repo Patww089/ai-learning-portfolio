@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>徐文修｜我的 AI 學習歷程</title>
+<meta name="description" content="徐文修（四土三甲）電腦應用實作實習個人 AI 學習歷程網站，3×3 九宮格整合九個單元成果，點任一單元看完整圖文成果。">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#ffffff;--surface:#ffffff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-soft:#eff6ff}
+  body{font-family:-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;line-height:1.6}
+  .wrap{max-width:1440px;margin:0 auto;padding:40px 32px;display:grid;grid-template-columns:320px 1fr;gap:40px;align-items:start}
+  .profile{position:sticky;top:32px}
+  .name-banner{font-size:48px;font-weight:800;letter-spacing:.06em;line-height:1.2;color:var(--ink)}
+  .subtitle-banner{font-size:24px;font-weight:700;color:var(--accent);margin-top:8px;letter-spacing:.04em}
+  .class-line{margin-top:14px;padding-bottom:18px;border-bottom:1px solid var(--line);font-size:15px;color:var(--muted);letter-spacing:.08em}
+  .bio{margin-top:20px;font-size:16px;line-height:1.9;color:#374151}
+  .bio p{margin-bottom:14px;text-align:justify}
+  .bio strong{color:var(--ink)}
+  .bio .motto{border-left:3px solid var(--accent);padding-left:14px;color:var(--ink);font-weight:600}
+  .tags{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .tag{padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--muted);background:#fff}
+  .tag.a{color:var(--accent);border-color:#bfdbfe;background:var(--accent-soft)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{display:block;width:100%;text-align:inherit;font:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+  .card:hover,.card:focus-visible{border-color:var(--accent);box-shadow:0 8px 24px rgba(37,99,235,.10);transform:translateY(-3px);outline:none}
+  .labels{display:flex;justify-content:space-between;gap:6px;padding-bottom:14px;font-size:13px;color:var(--muted)}
+  .labels span{white-space:nowrap}
+  .face{position:relative;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .face .unit{font-size:14px;font-weight:700;letter-spacing:.2em;color:var(--accent)}
+  .face h2{font-size:23px;font-weight:800;line-height:1.45;color:var(--ink)}
+  .face .icon{position:absolute;right:0;bottom:0;font-size:24px;opacity:.85}
+  .work{padding-top:14px;border-top:1px solid var(--line);font-size:16px;font-weight:600;color:#374151}
+  footer{max-width:1440px;margin:0 auto;padding:0 32px 36px;text-align:center;color:var(--muted);font-size:14px}
+  .modal{display:none;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:50;padding:20px;overflow-y:auto}
+  .modal.open{display:flex;align-items:flex-start;justify-content:center}
+  .sheet{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;max-width:680px;width:100%;margin:auto;padding:32px;box-shadow:0 20px 48px rgba(17,24,39,.18)}
+  .close{position:absolute;top:14px;right:14px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--muted);font-size:16px;cursor:pointer;z-index:2}
+  .close:hover{color:var(--accent);border-color:var(--accent)}
+  .mface{padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .mface .unit{font-size:14px;font-weight:700;letter-spacing:.2em;color:var(--accent);margin-bottom:8px}
+  .mface h2{font-size:28px;font-weight:800;line-height:1.45;color:var(--ink)}
+  .micon{font-size:36px;margin-top:14px}
+  .sheet h3{font-size:21px;margin:22px 0 12px;color:var(--ink)}
+  .sheet p{font-size:16.5px;line-height:1.9;text-align:justify;margin-bottom:12px;color:#374151}
+  .sheet .tools{color:var(--muted)}
+  .mlink{margin-top:18px}
+  .mlink a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:8px}
+  .mlink a:hover{background:#1d4ed8}
+  @media (max-width:1080px){.wrap{grid-template-columns:1fr}.profile{position:static;max-width:560px}.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:640px){.wrap{padding:24px 16px;gap:24px}.grid{grid-template-columns:1fr}.name-banner{font-size:40px}.face h2{font-size:21px}.sheet{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="profile">
+    <div class="name-banner">徐文修</div>
+    <div class="subtitle-banner">我的 AI 學習歷程</div>
+    <div class="class-line">高科大 土木工程系 四土三甲</div>
+    <div class="bio">
+      <p>我是<strong>徐文修</strong>，土木工程背景，曾在<strong>營造廠擔任工程師約 1 年</strong>，實際參與住宅大樓興建，熟悉工地現場與施工流程。</p>
+      <p>持有<strong>甲種職業安全衛生主管</strong>與<strong>急救人員證照</strong>，對工地安全衛生管理特別重視，也把這份專業帶進這學期的 AI 實作裡。</p>
+      <p>這學期從 AI 工具、提示詞、Gem 助手、影音剪輯、Vibe Coding、GAS 資料庫、AI Agent、離線 AI 到 GitHub 技能包，一步步把 AI 用在工程實務上。點任一單元卡片即可看完整成果。</p>
+      <p class="motto">未來方向：報考碩士在職專班，結合土木專業與 AI 工具，讓工地管理更安全、更有效率。</p>
+    </div>
+    <div class="tags"><span class="tag a">個人介紹</span><span class="tag b">碩專班方向</span></div>
+  </aside>
+  <main class="grid">
+    <button class="card" onclick="openModal(1)" aria-label="開啟單元 1成果">
+      <div class="labels"><span>基礎概念</span><span>AI 工具</span><span>註冊應用</span></div>
+      <div class="face c1"><div class="unit">單元 1</div><h2>常用 AI 工具介紹</h2><div class="icon">🛠️</div></div>
+      <div class="work">《AI 工具註冊與應用》</div>
+    </button>
+    <button class="card" onclick="openModal(2)" aria-label="開啟單元 2成果">
+      <div class="labels"><span>提示詞</span><span>擴充程式</span><span>NotebookLM</span></div>
+      <div class="face c2"><div class="unit">單元 2</div><h2>AI 外掛擴充程式、提示詞工程、個人化智慧服務</h2><div class="icon">✏️</div></div>
+      <div class="work">《提示詞與 NotebookLM》</div>
+    </button>
+    <button class="card" onclick="openModal(3)" aria-label="開啟單元 3成果">
+      <div class="labels"><span>Gemini</span><span>Gem 助手</span><span>安全圖卡</span></div>
+      <div class="face c3"><div class="unit">單元 3</div><h2>AI 多媒體應用</h2><div class="icon">🦺</div></div>
+      <div class="work">《土木工地安全圖卡助手》</div>
+    </button>
+    <button class="card" onclick="openModal(4)" aria-label="開啟單元 4成果">
+      <div class="labels"><span>ChatGPT</span><span>剪映</span><span>公司簡介</span></div>
+      <div class="face c4"><div class="unit">單元 4</div><h2>AI 影音剪輯（工程）</h2><div class="icon">🎬</div></div>
+      <div class="work">《潤麗營造公司簡介》</div>
+    </button>
+    <button class="card" onclick="openModal(5)" aria-label="開啟單元 5成果">
+      <div class="labels"><span>Vibe Coding</span><span>監工日誌</span><span>App</span></div>
+      <div class="face c5"><div class="unit">單元 5</div><h2>Vibe Coding 與 AI 開發工具</h2><div class="icon">🏗️</div></div>
+      <div class="work">《土木工程監工日誌 App》</div>
+    </button>
+    <button class="card" onclick="openModal(6)" aria-label="開啟單元 6成果">
+      <div class="labels"><span>GAS</span><span>GPS 定位</span><span>拍照存證</span></div>
+      <div class="face c6"><div class="unit">單元 6</div><h2>資料庫平台環境的建置</h2><div class="icon">📍</div></div>
+      <div class="work">《GIS 建築物維護通報系統》</div>
+    </button>
+    <button class="card" onclick="openModal(7)" aria-label="開啟單元 7成果">
+      <div class="labels"><span>AI Agent</span><span>任務實作</span><span>自動化</span></div>
+      <div class="face c7"><div class="unit">單元 7</div><h2>AI Agent 的世界</h2><div class="icon">🤖</div></div>
+      <div class="work">《AI Agent 任務實作》</div>
+    </button>
+    <button class="card" onclick="openModal(8)" aria-label="開啟單元 8成果">
+      <div class="labels"><span>離線可用</span><span>Ollama</span><span>CSV 匯出</span></div>
+      <div class="face c8"><div class="unit">單元 8</div><h2>離線 AI 的介紹及 Bot 機器人</h2><div class="icon">🛡️</div></div>
+      <div class="work">《工地日常安全衛生自主檢查表》</div>
+    </button>
+    <button class="card" onclick="openModal(9)" aria-label="開啟單元 9成果">
+      <div class="labels"><span>GitHub</span><span>技能包</span><span>Skills</span></div>
+      <div class="face c9"><div class="unit">單元 9</div><h2>建立技能包及 GitHub Skills 應用</h2><div class="icon">🐙</div></div>
+      <div class="work">《GitHub 技能包》</div>
+    </button>
+  </main>
+</div>
+<footer>徐文修 · 四土三甲 · 電腦應用實作實習 · 個人 AI 學習歷程</footer>
+
+  <div class="modal" id="modal1" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(1)" aria-label="關閉">✕</button>
+      <div class="mface c1"><div class="unit">單元 1</div><h2>常用 AI 工具介紹</h2><div class="micon">🛠️</div></div>
+      <h3>《AI 工具註冊與應用》</h3>
+      <p>認識並註冊常用 AI 工具平台，建立自己的 AI 工具箱，作為整學期實作的基礎。</p>
+      <p class="tools"><strong>使用工具：</strong>Google AI Studio、Groq、OpenRouter、Hugging Face、VS Code</p>
+      
+    </div>
+  </div>
+  <div class="modal" id="modal2" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(2)" aria-label="關閉">✕</button>
+      <div class="mface c2"><div class="unit">單元 2</div><h2>AI 外掛擴充程式、提示詞工程、個人化智慧服務</h2><div class="micon">✏️</div></div>
+      <h3>《提示詞與 NotebookLM》</h3>
+      <p>安裝 Chrome AI 擴充程式，練習提示詞工程，並用 NotebookLM 建立個人知識庫與智慧服務。</p>
+      <p class="tools"><strong>使用工具：</strong>Chrome 擴充程式、Gemini、NotebookLM</p>
+      
+    </div>
+  </div>
+  <div class="modal" id="modal3" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(3)" aria-label="關閉">✕</button>
+      <div class="mface c3"><div class="unit">單元 3</div><h2>AI 多媒體應用</h2><div class="micon">🦺</div></div>
+      <h3>《土木工地安全圖卡助手》</h3>
+      <p>用 Gemini 建立專屬 Gem「土木工地安全圖卡助手」，輸入工地照片或情境描述，即可辨識危害、提醒法規、提出改善措施並產出安全圖卡文字，已開啟公開分享。</p>
+      <p class="tools"><strong>使用工具：</strong>Gemini Gem</p>
+      <p class="mlink"><a href="https://gemini.google.com/customize/skills/d/13pCF5hAhn6uGOw7AoYs2aEogk16WBPZo" target="_blank" rel="noopener">開啟 Gem 公開複製網址 ↗</a></p>
+    </div>
+  </div>
+  <div class="modal" id="modal4" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(4)" aria-label="關閉">✕</button>
+      <div class="mface c4"><div class="unit">單元 4</div><h2>AI 影音剪輯（工程）</h2><div class="micon">🎬</div></div>
+      <h3>《潤麗營造公司簡介》</h3>
+      <p>利用 ChatGPT 與 CapCut（剪映）製作公司簡介影片：潤麗營造、一般住宅大樓興建，含動態畫面、繁體中文字幕與旁白，上傳至 YouTube。</p>
+      <p class="tools"><strong>使用工具：</strong>ChatGPT、CapCut（剪映）、YouTube</p>
+      <p class="mlink"><a href="https://youtu.be/GinfoxCYB04" target="_blank" rel="noopener">觀看 YouTube 影片 ↗</a></p>
+      
+    </div>
+  </div>
+  <div class="modal" id="modal5" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(5)" aria-label="關閉">✕</button>
+      <div class="mface c5"><div class="unit">單元 5</div><h2>Vibe Coding 與 AI 開發工具</h2><div class="micon">🏗️</div></div>
+      <h3>《土木工程監工日誌 App》</h3>
+      <p>用 Vibe Coding 與 AI 開發工具打造土木工程監工日誌 App，記錄每日施工進度、天氣、人員與查驗事項。</p>
+      <p class="tools"><strong>使用工具：</strong>Vibe Coding、AI 開發工具</p>
+      
+    </div>
+  </div>
+  <div class="modal" id="modal6" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(6)" aria-label="關閉">✕</button>
+      <div class="mface c6"><div class="unit">單元 6</div><h2>資料庫平台環境的建置</h2><div class="micon">📍</div></div>
+      <h3>《GIS 建築物維護通報系統》</h3>
+      <p>利用 GAS 平台建置 GIS 建築物維護通報系統：手機 GPS 經緯度定位、相機拍照上傳與預覽、客製化下拉選單（外牆裂縫、管線漏水、結構剝落等），通報資料與照片網址寫入 Google 試算表，已實測成功寫入 1 筆測試資料。</p>
+      <p class="tools"><strong>使用工具：</strong>Google Apps Script、Google 試算表、GPS</p>
+      <p class="mlink"><a href="https://script.google.com/macros/s/AKfycbyaeCbEYkSLX2n04yXe4sc0tEi38fBHWl-QTH19FIH7CHzlcZupms-S3QwSeDuuZL47/exec" target="_blank" rel="noopener">開啟 GIS 建築物維護通報系統 ↗</a></p>
+    </div>
+  </div>
+  <div class="modal" id="modal7" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(7)" aria-label="關閉">✕</button>
+      <div class="mface c7"><div class="unit">單元 7</div><h2>AI Agent 的世界</h2><div class="micon">🤖</div></div>
+      <h3>《AI Agent 任務實作》</h3>
+      <p>認識 AI Agent 的運作方式，實際操作 Agent 工具完成指定任務，體驗自動化工作流程。</p>
+      <p class="tools"><strong>使用工具：</strong>AI Agent 工具</p>
+      
+    </div>
+  </div>
+  <div class="modal" id="modal8" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(8)" aria-label="關閉">✕</button>
+      <div class="mface c8"><div class="unit">單元 8</div><h2>離線 AI 的介紹及 Bot 機器人</h2><div class="micon">🛡️</div></div>
+      <h3>《工地日常安全衛生自主檢查表》</h3>
+      <p>用 OpenCode 連接本機 Ollama 離線模型（qwen2.5:0.5b），打造離線保密的工地日常安全衛生自主檢查表網頁：6 項安衛檢核（合格／不合格／待改善）、LocalStorage 自動暫存、匯出 CSV 報表，巡檢資料不外洩。</p>
+      <p class="tools"><strong>使用工具：</strong>OpenCode、Ollama、HTML、LocalStorage</p>
+      
+    </div>
+  </div>
+  <div class="modal" id="modal9" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <button class="close" onclick="closeModal(9)" aria-label="關閉">✕</button>
+      <div class="mface c9"><div class="unit">單元 9</div><h2>建立技能包及 GitHub Skills 應用</h2><div class="micon">🐙</div></div>
+      <h3>《GitHub 技能包》</h3>
+      <p>建立 GitHub 技能包（Skills）並實際應用，把常用工作流程封裝成可重複使用的技能。</p>
+      <p class="tools"><strong>使用工具：</strong>GitHub、GitHub Skills</p>
+      <p class="mlink"><a href="https://github.com/Patww089" target="_blank" rel="noopener">開啟 GitHub ↗</a></p>
+    </div>
+  </div>
+<script>
+function openModal(n){document.getElementById('modal'+n).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(n){document.getElementById('modal'+n).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m){m.classList.remove('open');document.body.style.overflow='';}});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.modal.open').forEach(function(m){m.classList.remove('open');});document.body.style.overflow='';}});
+</script>
+</body>
+</html>
