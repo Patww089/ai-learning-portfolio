@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CE1159532徐文修-提示詞APP｜RTCF 提示詞生成器</title>
+<meta name="author" content="CE1159532 徐文修">
+<meta name="description" content="國立高雄科技大學 電腦應用實作實習【作業2】建置屬於自己的《提示詞APP》">
+<style>
+:root{
+  --bg:#f7f3ec; --bg2:#efe7da; --panel:#fffdf9; --panel2:#faf5ec;
+  --ink:#2b2a28; --muted:#6d675f; --line:rgba(60,50,40,.13);
+  --accent:#c96442; --accent2:#a64e30; --accent-soft:#fbe9df;
+  --r:#c96442; --t:#3f7d6e; --c:#4a6fa5; --f:#9a7b2f;
+  --r-s:#fbe9df; --t-s:#e3f1ec; --c-s:#e6edf7; --f-s:#f8f0d9;
+  --code-bg:#2a2724; --code-ink:#f3ece2; --ok:#2f8f5b; --warn:#b7791f; --warn-s:#fff4dc;
+  --shadow:0 18px 48px rgba(90,70,50,.12); --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#171513; --bg2:#1f1c19; --panel:#22201d; --panel2:#2a2723;
+  --ink:#efe9e0; --muted:#a9a196; --line:rgba(255,240,220,.12);
+  --accent:#e0876a; --accent2:#f0a489; --accent-soft:#3a2a24;
+  --r:#e0876a; --t:#6fbfa8; --c:#86a9dd; --f:#d8b85e;
+  --r-s:#3a2a24; --t-s:#22342f; --c-s:#232d3d; --f-s:#37301f;
+  --code-bg:#100f0e; --code-ink:#efe6da; --ok:#5cc489; --warn:#f0c36a; --warn-s:#3a311c;
+  --shadow:0 18px 48px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--bg);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.65;transition:background .25s,color .25s}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 480px at 8% -10%,var(--accent-soft),transparent 60%),
+             radial-gradient(800px 420px at 100% 0%,var(--c-s),transparent 60%)}
+button,textarea,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{width:min(1240px,calc(100% - 32px));margin:0 auto}
+
+/* header */
+header.top{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(140deg,var(--accent),#8a4a8f);color:#fff;font-weight:800;font-size:.95rem;letter-spacing:.5px;
+  box-shadow:0 10px 24px rgba(201,100,66,.3)}
+.brand h1{margin:0;font-size:clamp(1.1rem,2.2vw,1.55rem);line-height:1.2;letter-spacing:.02em}
+.brand .meta{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:.9rem}
+
+/* hero */
+.hero{padding:34px 0 10px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:end}
+.eyebrow{display:inline-block;font-size:.78rem;letter-spacing:.18em;color:var(--accent2);font-weight:700;margin:0 0 8px}
+.hero h2{margin:0;font-size:clamp(1.6rem,3.6vw,2.6rem);line-height:1.22;font-weight:800}
+.hero h2 em{font-style:normal;color:var(--accent)}
+.hero p.lead{color:var(--muted);margin:12px 0 0;max-width:60ch}
+.rtcf-legend{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.lg b{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.lg span{font-size:.86rem;color:var(--muted)}
+.lg strong{display:block;color:var(--ink);font-size:.98rem}
+
+/* tabs */
+nav.tabs{display:flex;gap:6px;margin:26px 0 18px;padding:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:auto}
+.tab{border:0;background:transparent;padding:10px 18px;border-radius:999px;color:var(--muted);font-weight:600;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.tab .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent2);font-size:.78rem;margin-left:6px}
+.panel-tab[hidden]{display:none}
+
+/* layout tab1 */
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.section-head h3{margin:0;font-size:1.25rem}
+.section-head p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+
+/* presets */
+.presets{padding:18px;margin-bottom:18px}
+.presets h3{margin:0 0 4px;font-size:1.05rem}
+.presets p{margin:0 0 12px;color:var(--muted);font-size:.88rem}
+.preset-list{display:flex;flex-wrap:wrap;gap:8px}
+.preset{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:8px 12px;font-size:.9rem;text-align:left;transition:transform .15s,border-color .15s}
+.preset:hover{transform:translateY(-2px);border-color:var(--accent)}
+.preset.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.preset .tag{font-size:.72rem;opacity:.75;margin-right:4px}
+
+/* fields */
+.fields{display:grid;gap:16px}
+.field{padding:18px;border-left:5px solid var(--fc,var(--accent))}
+.field-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.letter{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.15rem;color:#fff;background:var(--fc)}
+.field h4{margin:0;font-size:1.08rem}
+.field h4 small{color:var(--muted);font-weight:500;font-size:.82rem;margin-left:6px;letter-spacing:.08em}
+.field .q{margin:0 0 10px;color:var(--muted);font-size:.9rem}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 14px;resize:vertical;line-height:1.6}
+textarea{min-height:96px}
+textarea:focus,input[type=text]:focus{border-color:var(--fc,var(--accent));outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--fc,var(--accent)) 22%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{border:1px dashed color-mix(in srgb,var(--fc,var(--accent)) 55%,transparent);background:var(--fcs,var(--accent-soft));color:var(--ink);
+  border-radius:999px;padding:5px 12px;font-size:.84rem}
+.chip:hover{border-style:solid}
+.chip::before{content:"+ ";opacity:.7}
+
+/* advanced */
+.adv{padding:18px;margin-top:18px}
+.adv h3{margin:0 0 4px;font-size:1.05rem}
+.adv>p{margin:0 0 14px;color:var(--muted);font-size:.88rem}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px dashed var(--line)}
+.opt:first-of-type{border-top:0}
+.opt label.t{font-weight:600;cursor:pointer}
+.opt .d{color:var(--muted);font-size:.85rem}
+.switch{position:relative;width:46px;height:26px;flex:0 0 auto;margin-top:2px}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+.switch span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--accent)}
+.switch input:checked+span::before{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--panel2);gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:9px;color:var(--muted);font-weight:600;font-size:.92rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.fewshot{display:grid;gap:10px;margin-top:10px}
+.fewshot[hidden],.opening-box[hidden]{display:none}
+.ex{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);display:grid;gap:8px}
+.ex b{font-size:.85rem;color:var(--muted)}
+.ex textarea{min-height:60px;background:var(--panel)}
+
+/* preview */
+.preview{position:sticky;top:92px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.preview .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.preview h3{margin:0;font-size:1.15rem}
+.mode-badge{font-size:.78rem;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent2);font-weight:700}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.meter i{height:7px;border-radius:999px;background:var(--line);display:block;transition:background .2s}
+.meter i.on:nth-child(1){background:var(--r)} .meter i.on:nth-child(2){background:var(--t)}
+.meter i.on:nth-child(3){background:var(--c)} .meter i.on:nth-child(4){background:var(--f)}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;color:var(--muted)}
+.stats b{color:var(--ink)}
+pre.out{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px;white-space:pre-wrap;word-break:break-word;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;line-height:1.7;
+  max-height:56vh;overflow:auto;min-height:220px}
+pre.out.empty{color:#9a9186;font-style:italic}
+pre.out .tg{color:#f0a489;font-weight:700}
+.tip{border-radius:12px;padding:10px 12px;font-size:.86rem;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.tip.warn{background:var(--warn-s);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 14px;font-weight:600;font-size:.92rem;transition:transform .12s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary.done{background:var(--ok);border-color:var(--ok)}
+.btn.danger{color:#c0392b}
+[data-theme="dark"] .btn.danger{color:#ff8a7a}
+
+/* library cards */
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lib{padding:18px;display:flex;flex-direction:column;gap:10px}
+.lib .who{display:flex;align-items:center;gap:10px}
+.lib .avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--ac,var(--accent))}
+.lib h4{margin:0;font-size:1.02rem}
+.lib .sub{font-size:.8rem;color:var(--muted)}
+.lib pre{margin:0;white-space:pre-wrap;word-break:break-word;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;
+  font-family:inherit;font-size:.88rem;max-height:300px;overflow:auto;flex:1}
+.lib .use{font-size:.84rem;color:var(--muted);border-left:3px solid var(--ac,var(--accent));padding-left:10px}
+.lib .row{display:flex;gap:8px;flex-wrap:wrap}
+.lib .row .btn{flex:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-size:.88rem}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+.two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:start}
+.empty-state{padding:30px;text-align:center;color:var(--muted)}
+.saved{padding:16px;display:grid;gap:8px}
+.saved h4{margin:0;font-size:1rem}
+.saved time{font-size:.78rem;color:var(--muted)}
+.saved pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.86rem;background:var(--panel2);border-radius:10px;padding:10px;max-height:180px;overflow:auto}
+.cheat{padding:18px}
+.cheat h3{margin:0 0 10px;font-size:1.1rem}
+.cheat ol{margin:0;padding-left:0;list-style:none;display:grid;gap:10px;counter-reset:c}
+.cheat li{counter-increment:c;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.cheat li::before{content:counter(c);width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent2);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.cheat li b{display:block}
+.cheat li span{color:var(--muted);font-size:.86rem}
+.hist{padding:18px;margin-top:22px}
+.hist ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:6px 0;font-size:.88rem}
+.hist li span.txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+
+footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:.88rem;text-align:center}
+footer b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;
+  font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:960px){
+  .grid,.hero,.two-col{grid-template-columns:1fr}
+  .preview{position:static}
+  pre.out{max-height:none}
+}
+@media (max-width:560px){
+  nav.tabs{flex-wrap:wrap;border-radius:18px}
+  .tab{flex:1 1 auto;padding:9px 10px;font-size:.86rem;white-space:normal}
+  .top-actions{margin-left:auto}
+  .top-in{flex-wrap:wrap}
+  .brand .meta{font-size:.78rem}
+  .rtcf-legend{grid-template-columns:1fr 1fr}
+  .btns{grid-template-columns:1fr}
+  nav.tabs{border-radius:16px}
+}
+@media print{.preview{position:static}header.top{position:static}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">RTCF</div>
+      <div>
+        <h1>提示詞 APP｜RTCF 提示詞工作坊</h1>
+        <p class="meta">CE1159532 徐文修 · 進二技土木系三甲 · 電腦應用實作實習【作業2】</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切換深色模式">🌙 深色</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">PROMPT ENGINEERING · UNIT 2</p>
+      <h2>把想法說清楚，<em>AI 就做得準。</em></h2>
+      <p class="lead">以 RTCF 框架（角色、任務、背景、格式）為核心，結合單元2 的 8 大提示詞心法：XML 結構化標籤、代理式工作流、Few-Shot 範例、前置詞引導與正向表述，幾秒鐘就能組出一份專業提示詞。</p>
+    </div>
+    <div class="rtcf-legend" aria-label="RTCF 說明">
+      <div class="lg"><b style="background:var(--r)">R</b><div><strong>Role 角色</strong><span>請 AI 扮演誰</span></div></div>
+      <div class="lg"><b style="background:var(--t)">T</b><div><strong>Task 任務</strong><span>要 AI 做什麼</span></div></div>
+      <div class="lg"><b style="background:var(--c)">C</b><div><strong>Context 背景</strong><span>AI 需要知道什麼</span></div></div>
+      <div class="lg"><b style="background:var(--f)">F</b><div><strong>Format 格式</strong><span>成果要長什麼樣</span></div></div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="功能分頁">
+    <button class="tab" role="tab" id="tab1" aria-controls="p1" aria-selected="true" type="button">① RTCF 提示詞生成器</button>
+    <button class="tab" role="tab" id="tab2" aria-controls="p2" aria-selected="false" type="button">② 單元2 個人化指令庫</button>
+    <button class="tab" role="tab" id="tab3" aria-controls="p3" aria-selected="false" type="button">③ 我的收藏與歷史紀錄 <span class="n" id="savedCount">0</span></button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section class="panel-tab" id="p1" role="tabpanel" aria-labelledby="tab1">
+    <div class="grid">
+      <div>
+        <div class="card presets">
+          <h3>⚡ 情境範本（一鍵帶入）</h3>
+          <p>點一下就能填好 R／T／C／F，再依自己的需求修改。</p>
+          <div class="preset-list" id="presetList"></div>
+        </div>
+
+        <div class="fields">
+          <div class="card field" style="--fc:var(--r);--fcs:var(--r-s)">
+            <div class="field-head"><div class="letter">R</div><h4>角色<small>ROLE</small></h4></div>
+            <p class="q">你希望 AI 扮演什麼角色？專業身分、年資與說話風格都可以寫。</p>
+            <textarea id="roleInput" aria-label="角色" placeholder="例如：你是一位有 20 年經驗的結構技師，擅長用白話講解結構力學。"></textarea>
+            <div class="chips" data-for="roleInput"></div>
+          </div>
+          <div class="card field" style="--fc:var(--t);--fcs:var(--t-s)">
+            <div class="field-head"><div class="letter">T</div><h4>任務<small>TASK</small></h4></div>
+            <p class="q">你要 AI 完成什麼事？用「請＋動詞」開頭，並寫成正向指令。</p>
+            <textarea id="taskInput" aria-label="任務" placeholder="例如：請一步一步解出這題簡支梁的剪力圖與彎矩圖。"></textarea>
+            <div class="chips" data-for="taskInput"></div>
+          </div>
+          <div class="card field" style="--fc:var(--c);--fcs:var(--c-s)">
+            <div class="field-head"><div class="letter">C</div><h4>背景<small>CONTEXT</small></h4></div>
+            <p class="q">AI 需要知道哪些背景？對象、程度、資料、限制條件與使用情境。</p>
+            <textarea id="contextInput" aria-label="背景" placeholder="例如：我是土木系大三學生，剛學完靜定結構，請從基本觀念開始說明。"></textarea>
+            <div class="chips" data-for="contextInput"></div>
+          </div>
+          <div class="card field" style="--fc:var(--f);--fcs:var(--f-s)">
+            <div class="field-head"><div class="letter">F</div><h4>格式<small>FORMAT</small></h4></div>
+            <p class="q">你希望成果用什麼形式交付？表格、條列、程式碼、字數或語言。</p>
+            <textarea id="formatInput" aria-label="格式" placeholder="例如：請依「已知條件 → 解題步驟 → 答案 → 常見錯誤」輸出，計算過程列出公式與單位。"></textarea>
+            <div class="chips" data-for="formatInput"></div>
+          </div>
+        </div>
+
+        <div class="card adv">
+          <h3>🧠 單元2 進階策略</h3>
+          <p>開啟後會即時套用到右側預覽，讓提示詞更精準、更穩定。</p>
+
+          <div class="opt">
+            <div style="flex:1">
+              <div class="t">輸出模式</div>
+              <div class="d">心法 1：用 XML 結構化標籤分隔角色、背景、指令與格式，讓 AI 清楚辨識每一段。</div>
+              <div class="seg" role="group" aria-label="輸出模式" style="margin-top:8px">
+                <button type="button" id="modeNatural" aria-pressed="true">自然語句模式</button>
+                <button type="button" id="modeXml" aria-pressed="false">&lt;XML&gt; 結構化標籤模式</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="opt">
+            <label class="switch"><input type="checkbox" id="optAgentic"><span></span></label>
+            <div><label class="t" for="optAgentic">代理式工作流（Agentic Workflow）</label>
+              <div class="d">心法 2：要求 AI 依「規劃 → 執行 → 驗證 → 格式化」步驟完成，並自我檢查。</div></div>
+          </div>
+
+          <div class="opt">
+            <label class="switch"><input type="checkbox" id="optFewshot"><span></span></label>
+            <div style="flex:1"><label class="t" for="optFewshot">Few-Shot 範例區塊</label>
+              <div class="d">心法 3：提供 1–2 組輸入／輸出範例，讓 AI 模仿你要的風格與格式。</div>
+              <div class="fewshot" id="fewshotBox" hidden>
+                <div class="ex"><b>範例 1</b>
+                  <textarea id="fs1in" aria-label="範例1輸入" placeholder="輸入：範例的問題或資料"></textarea>
+                  <textarea id="fs1out" aria-label="範例1輸出" placeholder="輸出：期望的回答樣式"></textarea></div>
+                <div class="ex"><b>範例 2（可省略）</b>
+                  <textarea id="fs2in" aria-label="範例2輸入" placeholder="輸入：範例的問題或資料"></textarea>
+                  <textarea id="fs2out" aria-label="範例2輸出" placeholder="輸出：期望的回答樣式"></textarea></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="opt">
+            <label class="switch"><input type="checkbox" id="optOpening"><span></span></label>
+            <div style="flex:1"><label class="t" for="optOpening">開頭引導句（Opening Line）</label>
+              <div class="d">心法 4／5：給 AI 回覆的第一行（前置詞），例如「The answer is:」或「以下是整理結果：」，直接定調回覆方向。</div>
+              <div class="opening-box" id="openingBox" hidden style="margin-top:8px">
+                <input type="text" id="openingInput" aria-label="開頭引導句" placeholder="例如：以下是整理結果：">
+                <div class="chips" id="openingChips" style="--fc:var(--accent);--fcs:var(--accent-soft)"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="opt">
+            <label class="switch"><input type="checkbox" id="optTw" checked><span></span></label>
+            <div><label class="t" for="optTw">台灣繁中與去 AI 味偏好</label>
+              <div class="d">自動附上：使用台灣繁體中文與常用語彙、直接有邏輯、省略客套開場與空泛結尾。</div></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card preview" aria-label="即時預覽">
+        <div class="ph"><h3>即時預覽</h3><span class="mode-badge" id="modeBadge">自然語句</span></div>
+        <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="stats">
+          <span>完成度 <b id="doneText">0/4 欄位完成</b></span>
+          <span>字數 <b id="charText">0</b></span>
+          <span>約 <b id="tokenText">0</b> tokens</span>
+        </div>
+        <pre class="out empty" id="previewText" aria-live="polite"></pre>
+        <div class="tip" id="tipBox">小提醒：每一欄寫一兩句就很有幫助，清楚比華麗更重要。</div>
+        <div class="btns">
+          <button class="btn primary" id="copyBtn" type="button">📋 一鍵複製</button>
+          <button class="btn" id="downloadBtn" type="button">⬇ 匯出 .txt</button>
+          <button class="btn" id="saveBtn" type="button">⭐ 收藏到我的提示詞庫</button>
+          <button class="btn danger" id="clearBtn" type="button">↺ 清空重填</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel-tab" id="p2" role="tabpanel" aria-labelledby="tab2" hidden>
+    <div class="section-head">
+      <div><h3>單元2 個人化指令庫</h3><p>對應單元2 第 29–31 頁「個人化智慧服務範本」，依課程概念整理成可直接貼上的指令，一鍵複製後貼到各平台的設定頁。</p></div>
+    </div>
+    <div class="filters" id="libFilters"></div>
+    <div class="lib-grid" id="libGrid"></div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel-tab" id="p3" role="tabpanel" aria-labelledby="tab3" hidden>
+    <div class="section-head">
+      <div><h3>我的收藏與歷史紀錄</h3><p>收藏會保存在這台電腦的瀏覽器（localStorage），關閉再開也不會消失。</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="exportAllBtn" type="button">⬇ 匯出全部收藏</button>
+        <button class="btn danger" id="clearSavedBtn" type="button">🗑 清除全部收藏</button>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="lib-grid" id="savedGrid" style="grid-template-columns:1fr"></div>
+        <div class="card hist">
+          <h3 style="margin:0 0 8px;font-size:1.05rem">🕘 最近複製／匯出紀錄</h3>
+          <ul id="histList"></ul>
+        </div>
+      </div>
+      <div class="card cheat">
+        <h3>📘 單元2 提示詞工程 8 大心法</h3>
+        <ol id="cheatList"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>CE1159532 徐文修</b> · 進二技土木系三甲 · 電腦應用實作實習【作業2】建置屬於自己的《提示詞APP》<br>
+    國立高雄科技大學 教學平台 · RTCF 框架參考：prompt-rtcf.netlify.app · 本工具為單一 HTML 檔，可離線使用
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var LS = {
+  draft:"ce1159532-prompt-draft", saved:"ce1159532-prompt-saved",
+  hist:"ce1159532-prompt-history", theme:"ce1159532-prompt-theme"
+};
+function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function clean(s){ return (s || "").replace(/\r/g, "").trim(); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+var toastTimer;
+function showToast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2000);
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(th){
+  document.documentElement.setAttribute("data-theme", th);
+  $("themeBtn").textContent = th === "dark" ? "☀️ 淺色" : "🌙 深色";
+  $("themeBtn").setAttribute("aria-label", th === "dark" ? "切換淺色模式" : "切換深色模式");
+}
+applyTheme(lsGet(LS.theme, (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light"));
+$("themeBtn").addEventListener("click", function(){
+  var th = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(th); lsSet(LS.theme, th);
+});
+
+/* ---------- Tabs ---------- */
+var tabIds = ["tab1","tab2","tab3"], panelIds = ["p1","p2","p3"];
+function selectTab(i){
+  tabIds.forEach(function(t, j){
+    $(t).setAttribute("aria-selected", j === i ? "true" : "false");
+    $(panelIds[j]).hidden = j !== i;
+  });
+  if(i === 2){ renderSaved(); renderHistory(); }
+}
+tabIds.forEach(function(t, i){
+  $(t).addEventListener("click", function(){ selectTab(i); });
+  $(t).addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight" || e.key === "ArrowLeft"){
+      var n = (i + (e.key === "ArrowRight" ? 1 : tabIds.length - 1)) % tabIds.length;
+      selectTab(n); $(tabIds[n]).focus();
+    }
+  });
+});
+
+/* ---------- Data ---------- */
+var fields = { role:$("roleInput"), task:$("taskInput"), context:$("contextInput"), format:$("formatInput") };
+
+var chips = {
+  roleInput: [
+    ["結構技師","你是一位擁有 20 年經驗的結構技師，擅長用清楚的步驟講解結構力學。"],
+    ["土木教授","你是一位國立高雄科技大學土木工程系的教授，熟悉台灣工程教育與證照考題。"],
+    ["估價工程師","你是一位資深營建估價工程師，熟悉公共工程預算編列與施工規範。"],
+    ["全端工程師","你是一位資深全端工程師，擅長把需求轉成可直接執行、好維護的單檔網頁工具。"],
+    ["Vibe Coding 教練","你是一位耐心的 Vibe Coding 教練，擅長引導程式新手一步一步完成作品。"],
+    ["研究助理","你是一位嚴謹的學術研究助理，擅長整理文獻重點並標註出處。"],
+    ["專案經理","你是一位有效率的專案經理，擅長把討論內容轉成明確的行動清單。"]
+  ],
+  taskInput: [
+    ["逐步解題","請逐步解出我提供的題目，並說明每一步使用的觀念。"],
+    ["整理重點","請整理以下內容的重點，並依重要性排序。"],
+    ["規劃大綱","請規劃一份完整的報告大綱，包含各章節的重點與建議篇幅。"],
+    ["撰寫程式","請撰寫可以直接執行的程式碼，並附上使用說明。"],
+    ["摘要文獻","請摘要這篇文獻的研究目的、方法、結果與結論。"],
+    ["比較分析","請比較各個方案的優缺點，並提出建議。"],
+    ["檢查錯誤","請檢查以下內容，列出需要修正的地方並提供修正版本。"]
+  ],
+  contextInput: [
+    ["土木系學生","我是土木系大學生，請以課堂程度說明，專有名詞附上簡短解釋。"],
+    ["程式新手","使用者是程式新手，請用簡單的語言並說明每個步驟。"],
+    ["台灣規範","請以台灣常用的工程規範與單位（公制、kgf、tf）為準。"],
+    ["資料來源","請只根據我提供的資料回答；資料不足時請直接說明缺少哪些資訊。"],
+    ["時間有限","成果將用於課堂簡報，請控制在可以 5 分鐘內閱讀完的份量。"],
+    ["離線環境","成果需要在沒有網路的環境下使用。"]
+  ],
+  formatInput: [
+    ["表格","請用表格呈現，欄位清楚標示。"],
+    ["條列重點","請用條列式重點輸出，每點一句話。"],
+    ["單一 HTML","請提供完整的單一 HTML 檔案，內含 CSS 與 JavaScript，可直接用瀏覽器開啟。"],
+    ["步驟＋公式","請依「已知條件 → 計算步驟 → 答案」輸出，並列出公式與單位。"],
+    ["繁體中文","請全程使用台灣繁體中文。"],
+    ["字數限制","請將內容控制在 500 字以內。"],
+    ["Markdown","請使用 Markdown 標題與清單排版。"]
+  ]
+};
+Object.keys(chips).forEach(function(id){
+  var box = document.querySelector('.chips[data-for="' + id + '"]');
+  chips[id].forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = c[0]; b.title = c[1];
+    b.addEventListener("click", function(){
+      var el = $(id), cur = clean(el.value);
+      el.value = cur ? cur + "\n" + c[1] : c[1];
+      el.focus(); updatePreview();
+    });
+    box.appendChild(b);
+  });
+});
+var openingChips = ["以下是整理結果：", "The answer is:", "解題步驟如下：", "程式碼如下："];
+openingChips.forEach(function(t){
+  var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t;
+  b.addEventListener("click", function(){ $("openingInput").value = t; updatePreview(); });
+  $("openingChips").appendChild(b);
+});
+
+var presets = [
+  { tag:"土木", name:"結構力學解題家教",
+    role:"你是一位擁有 20 年經驗的結構技師，同時是很有耐心的家教老師，擅長用白話把結構力學講清楚。",
+    task:"請逐步解出我接下來提供的結構力學題目，說明每一步使用的觀念與公式，並在最後檢查答案是否合理。",
+    context:"我是土木系大三學生，剛學完靜定梁與桁架分析，容易在正負號與支承反力上出錯。請以台灣課堂常用的符號與單位說明。",
+    format:"請依「已知條件 → 自由體圖說明 → 計算步驟（含公式與單位）→ 答案 → 常見錯誤提醒」輸出，重要結果用粗體標示。" },
+  { tag:"土木", name:"工程估價與施工規範整理",
+    role:"你是一位資深營建估價工程師，熟悉公共工程施工綱要規範與預算編列。",
+    task:"請整理我提供的施工規範或估價資料，列出工項、單位、數量計算方式與應注意的規範條文。",
+    context:"資料將用於土木系課程作業與工地實習報告，讀者是剛接觸估價的學生，請以台灣公共工程常用的工項名稱與單位為準。",
+    format:"請用表格輸出，欄位包含：項次、工項名稱、單位、數量計算說明、相關規範、注意事項；表格後附 3 點重點摘要。" },
+  { tag:"土木", name:"土木 AutoCAD／Python 腳本開發",
+    role:"你是一位同時精通土木工程與程式設計的自動化工程師，熟悉 AutoCAD 腳本、AutoLISP 與 Python。",
+    task:"請依照我的需求撰寫可以自動繪圖或計算的腳本，並說明如何在 AutoCAD 或 Python 中執行。",
+    context:"我是土木系學生，會基本的 Python，但不熟悉腳本自動化。需求可能包含批次繪製斷面、計算土方量或整理測量座標。",
+    format:"請先列出需求拆解與流程，再提供完整可執行的程式碼（附中文註解），最後說明執行步驟、測試資料與可能的錯誤處理。" },
+  { tag:"學習", name:"期末專題報告大綱",
+    role:"你是一位擅長指導大學生專題的教授，熟悉報告架構與評分重點。",
+    task:"請根據我的專題題目規劃一份期末專題報告大綱，並說明每一章要寫的內容。",
+    context:"這是大學部的期末專題，報告時間約 15 分鐘，需要包含研究動機、方法、成果與心得，並附參考文獻格式建議。",
+    format:"請用階層式編號列出章節與小節，每節附 1–2 句內容說明與建議篇幅，最後附上簡報頁數配置建議。" },
+  { tag:"Vibe Coding", name:"Vibe Coding 網頁工具開發",
+    role:"你是一位資深全端工程師與 Vibe Coding 教練，擅長用單一 HTML 檔案打造好用的網頁工具。",
+    task:"請根據我的點子規劃並製作一個可以直接在瀏覽器開啟的網頁小工具。",
+    context:"使用者可能是老師、學生或程式新手，需要介面清楚、支援手機與電腦，並且在離線環境也能使用。",
+    format:"請先列出功能清單與畫面規劃，再提供完整單一 HTML 檔案（內含 CSS 與 JavaScript，不依賴外部資源），最後附上測試方式與可延伸功能。" },
+  { tag:"職場", name:"職場會議紀錄與行動清單",
+    role:"你是一位有效率的專案經理與會議紀錄專家。",
+    task:"請把我貼上的會議逐字稿或筆記整理成正式的會議紀錄，並萃取待辦事項。",
+    context:"與會者包含業主、設計單位與施工單位，紀錄會寄給所有與會者確認，需要客觀、精簡並保留重要決議。",
+    format:"請依「會議資訊 → 討論重點 → 決議事項 → 行動清單（表格：事項、負責人、期限）」輸出，並在最後列出待確認問題。" },
+  { tag:"研究", name:"英文專業文獻摘要",
+    role:"你是一位熟悉土木工程領域的學術研究助理，精通中英翻譯與文獻整理。",
+    task:"請閱讀我提供的英文專業文獻，整理出重點摘要，並翻成通順的繁體中文。",
+    context:"我是土木系學生，英文閱讀速度較慢，需要快速掌握文獻的核心貢獻，專業術語請附上英文原文。",
+    format:"請依「研究目的、研究方法、主要發現、結論與限制」四段輸出，每段 3 點以內，最後附 5 個關鍵術語的中英對照表。" },
+  { tag:"資料", name:"資料視覺化圖表規劃",
+    role:"你是一位資料視覺化設計師與數據分析師，擅長選擇合適的圖表並清楚傳達數據。",
+    task:"請根據我提供的資料與目的，規劃最適合的圖表類型與呈現方式。",
+    context:"資料可能是實驗數據、工程進度或問卷結果，成果會放在報告或簡報中，讀者不一定有數據背景。",
+    format:"請用表格列出：分析目的、建議圖表、X／Y 軸與資料欄位、配色建議、注意事項；最後附上製作步驟。" },
+  { tag:"土木", name:"工地安全與施工計畫檢核",
+    role:"你是一位具有職安衛管理資格的資深工地主任，熟悉營造安全衛生相關規定。",
+    task:"請根據我描述的施工項目，列出施工前的安全檢核重點與施工計畫應包含的內容。",
+    context:"我是土木系學生，正在準備工地實習報告，需要了解開挖、高架作業與吊掛作業等常見風險。",
+    format:"請以檢核表形式輸出（項次、檢核項目、檢查重點、負責人員），並在最後整理 3 項最容易忽略的風險。" }
+];
+var presetList = $("presetList");
+presets.forEach(function(p, i){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "preset"; b.dataset.i = i;
+  b.dataset.name = p.name;
+  b.innerHTML = '<span class="tag">#' + esc(p.tag) + '</span>' + esc(p.name.indexOf(p.tag) === 0 ? p.name.slice(p.tag.length).trim() : p.name);
+  b.addEventListener("click", function(){
+    fields.role.value = p.role; fields.task.value = p.task;
+    fields.context.value = p.context; fields.format.value = p.format;
+    document.querySelectorAll(".preset").forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    updatePreview(); showToast("已帶入「" + p.name + "」，可以再修改成自己的版本。");
+  });
+  presetList.appendChild(b);
+});
+
+/* ---------- Options ---------- */
+var state = { mode:"natural", agentic:false, fewshot:false, opening:false, tw:true };
+function setMode(m){
+  state.mode = m;
+  $("modeNatural").setAttribute("aria-pressed", m === "natural" ? "true" : "false");
+  $("modeXml").setAttribute("aria-pressed", m === "xml" ? "true" : "false");
+  $("modeBadge").textContent = m === "xml" ? "XML 結構化" : "自然語句";
+  updatePreview();
+}
+$("modeNatural").addEventListener("click", function(){ setMode("natural"); });
+$("modeXml").addEventListener("click", function(){ setMode("xml"); });
+function syncOptions(){
+  state.agentic = $("optAgentic").checked;
+  state.fewshot = $("optFewshot").checked;
+  state.opening = $("optOpening").checked;
+  state.tw = $("optTw").checked;
+  $("fewshotBox").hidden = !state.fewshot;
+  $("openingBox").hidden = !state.opening;
+  updatePreview();
+}
+["optAgentic","optFewshot","optOpening","optTw"].forEach(function(id){ $(id).addEventListener("change", syncOptions); });
+["fs1in","fs1out","fs2in","fs2out","openingInput"].forEach(function(id){ $(id).addEventListener("input", updatePreview); });
+Object.keys(fields).forEach(function(k){ fields[k].addEventListener("input", function(){
+  document.querySelectorAll(".preset").forEach(function(x){ x.classList.remove("active"); });
+  updatePreview();
+}); });
+
+var TW_PREF = "請使用台灣繁體中文與台灣常用語彙（例如：軟體、品質、資訊、影片），直接切入重點、條理分明，省略「當然可以」「希望對你有幫助」等客套開場與空泛結尾。";
+var AGENTIC = [
+  "1. 規劃：先分析需求，列出完成任務的步驟與需要確認的假設。",
+  "2. 執行：依照規劃逐步完成任務內容。",
+  "3. 驗證：檢查成果是否符合任務要求與格式，找出遺漏或錯誤並修正。",
+  "4. 格式化：依指定格式整理最終成果後再輸出。"
+].join("\n");
+
+function getExamples(){
+  var ex = [];
+  [[$("fs1in").value, $("fs1out").value], [$("fs2in").value, $("fs2out").value]].forEach(function(p){
+    if(clean(p[0]) || clean(p[1])) ex.push({ i: clean(p[0]), o: clean(p[1]) });
+  });
+  return ex;
+}
+function examplesText(){
+  return getExamples().map(function(e, n){
+    return "<example>\n  <input>" + e.i + "</input>\n  <output>" + e.o + "</output>\n</example>";
+  }).join("\n");
+}
+function examplesNatural(){
+  return getExamples().map(function(e, n){
+    return "範例 " + (n + 1) + "：\n輸入：" + e.i + "\n輸出：" + e.o;
+  }).join("\n\n");
+}
+
+function hasAny(){
+  return ["role","task","context","format"].some(function(k){ return clean(fields[k].value); });
+}
+
+function buildPrompt(){
+  if(!hasAny()) return "";
+  var v = {
+    role: clean(fields.role.value), task: clean(fields.task.value),
+    context: clean(fields.context.value), format: clean(fields.format.value)
+  };
+  var opening = state.opening ? clean($("openingInput").value) : "";
+  var parts = [];
+  if(state.mode === "xml"){
+    if(v.role) parts.push("<role>\n" + v.role + "\n</role>");
+    if(v.context) parts.push("<context>\n" + v.context + "\n</context>");
+    if(v.task) parts.push("<instruction>\n" + v.task + "\n</instruction>");
+    if(state.fewshot && getExamples().length) parts.push("<examples>\n" + examplesText() + "\n</examples>");
+    if(state.agentic) parts.push("<workflow>\n請採用代理式工作流完成任務：\n" + AGENTIC + "\n</workflow>");
+    var fmt = [];
+    if(v.format) fmt.push(v.format);
+    if(state.tw) fmt.push(TW_PREF);
+    if(opening) fmt.push("請讓回覆的第一行是：「" + opening + "」，接著直接輸出內容。");
+    if(fmt.length) parts.push("<format>\n" + fmt.join("\n") + "\n</format>");
+    return parts.join("\n\n");
+  }
+  if(v.role) parts.push("【角色】\n" + v.role);
+  if(v.task) parts.push("【任務】\n" + v.task);
+  if(v.context) parts.push("【背景】\n" + v.context);
+  if(state.fewshot && getExamples().length) parts.push("【參考範例】\n請參考以下範例的風格與格式：\n\n" + examplesNatural());
+  if(state.agentic) parts.push("【工作流程】\n請採用代理式工作流完成任務：\n" + AGENTIC);
+  var f2 = [];
+  if(v.format) f2.push(v.format);
+  if(state.tw) f2.push(TW_PREF);
+  if(f2.length) parts.push("【格式】\n" + f2.join("\n"));
+  if(opening) parts.push("【開頭引導】\n請讓回覆的第一行是：「" + opening + "」，接著直接輸出內容。");
+  return parts.join("\n\n");
+}
+
+/* ---------- Preview ---------- */
+var NEG = ["不要","避免","禁止","不可","不能","勿","別再"];
+function updatePreview(){
+  var out = buildPrompt();
+  var pre = $("previewText");
+  if(!out){
+    pre.textContent = "先從左側任一欄開始填寫，或點選上方情境範本。你輸入的同時，這裡會立刻產生完整提示詞。";
+    pre.classList.add("empty");
+  }else{
+    pre.classList.remove("empty");
+    if(state.mode === "xml"){
+      pre.innerHTML = esc(out).replace(/(&lt;\/?[a-z]+&gt;)/g, '<span class="tg">$1</span>');
+    }else{
+      pre.textContent = out;
+    }
+  }
+  var keys = ["role","task","context","format"];
+  var done = keys.filter(function(k){ return clean(fields[k].value); }).length;
+  $("doneText").textContent = done + "/4 欄位完成";
+  var bars = $("meter").children;
+  keys.forEach(function(k, i){ bars[i].classList.toggle("on", !!clean(fields[k].value)); });
+  var chars = out.replace(/\s/g, "").length;
+  $("charText").textContent = chars;
+  var cjk = (out.match(/[\u3000-\u9fff\uff00-\uffef]/g) || []).length;
+  $("tokenText").textContent = Math.ceil(cjk * 1.1 + (chars - cjk) / 4);
+
+  var all = keys.map(function(k){ return fields[k].value; }).join("\n");
+  var hits = NEG.filter(function(w){ return all.indexOf(w) !== -1; });
+  var tip = $("tipBox");
+  if(hits.length){
+    tip.className = "tip warn";
+    tip.textContent = "💡 正向指令小提醒：偵測到「" + hits.join("、") + "」。單元2 心法 7 建議用正向表述，例如把「不要寫太長」改成「請控制在 300 字以內」，AI 會更容易照做。";
+  }else if(done === 4){
+    tip.className = "tip";
+    tip.textContent = "✅ RTCF 四個欄位都完成了！可以複製後貼到 ChatGPT、Gemini 或 Claude 使用。";
+  }else if(done > 0){
+    var miss = {role:"角色",task:"任務",context:"背景",format:"格式"};
+    tip.className = "tip";
+    tip.textContent = "小提醒：還可以補上「" + keys.filter(function(k){ return !clean(fields[k].value); }).map(function(k){ return miss[k]; }).join("、") + "」，提示詞會更完整。";
+  }else{
+    tip.className = "tip";
+    tip.textContent = "小提醒：每一欄寫一兩句就很有幫助，清楚比華麗更重要。";
+  }
+  saveDraft();
+}
+
+function saveDraft(){
+  lsSet(LS.draft, {
+    role: fields.role.value, task: fields.task.value, context: fields.context.value, format: fields.format.value,
+    mode: state.mode, agentic: state.agentic, fewshot: state.fewshot, opening: state.opening, tw: state.tw,
+    fs1in: $("fs1in").value, fs1out: $("fs1out").value, fs2in: $("fs2in").value, fs2out: $("fs2out").value,
+    openingText: $("openingInput").value
+  });
+}
+function loadDraft(d){
+  if(!d) return;
+  fields.role.value = d.role || ""; fields.task.value = d.task || "";
+  fields.context.value = d.context || ""; fields.format.value = d.format || "";
+  $("optAgentic").checked = !!d.agentic; $("optFewshot").checked = !!d.fewshot;
+  $("optOpening").checked = !!d.opening; $("optTw").checked = d.tw !== false;
+  ["fs1in","fs1out","fs2in","fs2out"].forEach(function(id){ $(id).value = d[id] || ""; });
+  $("openingInput").value = d.openingText || "";
+  state.agentic = !!d.agentic; state.fewshot = !!d.fewshot; state.opening = !!d.opening; state.tw = d.tw !== false;
+  $("fewshotBox").hidden = !state.fewshot; $("openingBox").hidden = !state.opening;
+  state.mode = d.mode === "xml" ? "xml" : "natural";
+  $("modeNatural").setAttribute("aria-pressed", state.mode === "natural" ? "true" : "false");
+  $("modeXml").setAttribute("aria-pressed", state.mode === "xml" ? "true" : "false");
+  $("modeBadge").textContent = state.mode === "xml" ? "XML 結構化" : "自然語句";
+}
+
+/* ---------- Clipboard / download ---------- */
+function copyText(text, okMsg){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+    ta.remove(); return ok;
+  }
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return fallback(); });
+  }
+  return Promise.resolve(fallback());
+}
+function download(text, name){
+  var blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+function addHistory(kind, text){
+  var h = lsGet(LS.hist, []);
+  h.unshift({ kind: kind, text: text.slice(0, 60).replace(/\s+/g, " "), full: text, at: Date.now() });
+  lsSet(LS.hist, h.slice(0, 20));
+}
+function fmtTime(ts){
+  var d = new Date(ts), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+$("copyBtn").addEventListener("click", function(){
+  var out = buildPrompt();
+  if(!out){ showToast("目前還沒有內容可以複製。"); return; }
+  var btn = $("copyBtn");
+  copyText(out).then(function(ok){
+    if(ok){
+      btn.textContent = "✅ 已複製！"; btn.classList.add("done");
+      setTimeout(function(){ btn.textContent = "📋 一鍵複製"; btn.classList.remove("done"); }, 1600);
+      showToast("提示詞已複製到剪貼簿。");
+      addHistory("複製", out);
+    }else{ showToast("瀏覽器不允許自動複製，請手動選取預覽文字複製。"); }
+  });
+});
+$("downloadBtn").addEventListener("click", function(){
+  var out = buildPrompt();
+  if(!out){ showToast("目前還沒有內容可以匯出。"); return; }
+  download(out, "CE1159532-prompt.txt");
+  addHistory("匯出", out);
+  showToast("已匯出 CE1159532-prompt.txt");
+});
+$("saveBtn").addEventListener("click", function(){
+  var out = buildPrompt();
+  if(!out){ showToast("目前還沒有內容可以收藏。"); return; }
+  var saved = lsGet(LS.saved, []);
+  var active = document.querySelector(".preset.active");
+  var title = active ? active.dataset.name : (clean(fields.task.value).slice(0, 24) || "未命名提示詞");
+  saved.unshift({
+    id: Date.now(), title: title, text: out, at: Date.now(),
+    draft: lsGet(LS.draft, null)
+  });
+  lsSet(LS.saved, saved);
+  updateSavedCount();
+  showToast("已收藏到「我的收藏與歷史紀錄」。");
+});
+$("clearBtn").addEventListener("click", function(){
+  Object.keys(fields).forEach(function(k){ fields[k].value = ""; });
+  ["fs1in","fs1out","fs2in","fs2out","openingInput"].forEach(function(id){ $(id).value = ""; });
+  document.querySelectorAll(".preset").forEach(function(x){ x.classList.remove("active"); });
+  try{ localStorage.removeItem(LS.draft); }catch(e){}
+  updatePreview();
+  showToast("已清空，可以重新填寫。");
+  fields.role.focus();
+});
+
+/* ---------- Tab 2: library ---------- */
+var library = [
+  { cat:"ChatGPT", color:"#10a37f", title:"ChatGPT 個人化設定｜土木系學生學習版",
+    where:"設定 → 個人化 → 自訂指令（Custom Instructions）",
+    tip:"把「關於你」與「希望如何回覆」兩段一起貼上，之後每次對話都會自動套用。",
+    text:"【你希望 ChatGPT 知道關於你的哪些資訊？】\n我是國立高雄科技大學土木工程系進修部的大學生，正在修習結構學、工程材料、測量學與電腦應用等課程。我希望把 AI 當作學習助教，協助我理解觀念、整理筆記與完成作業。\n\n【你希望 ChatGPT 如何回應？】\n- 請使用台灣繁體中文與台灣常用語彙。\n- 先給結論，再說明理由與步驟。\n- 解釋專業觀念時，請附上簡單例子或工程實例。\n- 計算題請列出公式、代入數值與單位。\n- 資料不確定時請直接說明，不要編造。\n- 直接有邏輯，省略客套開場。" },
+  { cat:"ChatGPT", color:"#10a37f", title:"ChatGPT 個人化設定｜Vibe Coding 開發版",
+    where:"設定 → 個人化 → 自訂指令（Custom Instructions）",
+    tip:"適合請 ChatGPT 協助寫網頁或程式作業時使用，可減少來回修改。",
+    text:"【你希望 ChatGPT 知道關於你的哪些資訊？】\n我是程式初學者，正在學習 Vibe Coding，常用 HTML、CSS、JavaScript 製作單一檔案的網頁工具，並需要在課堂上展示成果。\n\n【你希望 ChatGPT 如何回應？】\n- 預設提供完整、可直接執行的程式碼，並使用程式碼區塊。\n- 優先使用單一 HTML 檔案，CSS 與 JavaScript 內嵌，不依賴外部 CDN。\n- 修改程式時，請說明修改了哪些地方與原因。\n- 程式碼加上簡短中文註解。\n- 主動提醒可能的錯誤與測試方式。\n- 使用台灣繁體中文說明。" },
+  { cat:"Gemini", color:"#4a6fa5", title:"Gemini 給 Gemini 的指令｜通用模式",
+    where:"Gemini → 設定 → 給 Gemini 的指令（Instructions for Gemini）",
+    tip:"通用模式適合日常問答、整理資料與寫報告，最多可新增多組指令並選擇啟用。",
+    text:"指令名稱：通用學習助理\n\n請遵守以下原則：\n1. 一律使用台灣繁體中文回答。\n2. 回答結構：先一句話結論 → 重點條列 → 必要時補充例子。\n3. 內容要有邏輯、具體，省略客套話與重複的開場白。\n4. 遇到比較或整理類問題，優先使用表格。\n5. 若問題資訊不足，請先列出需要我補充的 1–3 個問題再回答。\n6. 引用數據或規定時，請註明來源或說明這是一般性建議。" },
+  { cat:"Gemini", color:"#4a6fa5", title:"Gemini 給 Gemini 的指令｜開發模式",
+    where:"Gemini → 設定 → 給 Gemini 的指令（Instructions for Gemini）",
+    tip:"開發模式適合寫程式、除錯與產生網頁原型；寫作業時可切換啟用。",
+    text:"指令名稱：開發模式\n\n當我請你寫程式或製作網頁時，請依照以下流程：\n1. 規劃：先用條列整理需求、功能清單與畫面結構。\n2. 執行：提供完整可執行的程式碼，預設為單一 HTML 檔（CSS、JavaScript 內嵌），不使用外部 CDN。\n3. 驗證：檢查語法錯誤、手機版面與常見操作情境。\n4. 格式化：程式碼放在程式碼區塊，並附上使用方式與測試步驟。\n\n其他要求：\n- 除錯時請指出錯誤原因，並提供修正後的完整程式碼。\n- 說明使用台灣繁體中文，語氣精簡直接。" },
+  { cat:"NotebookLM", color:"#9a7b2f", title:"NotebookLM 自訂角色｜產品經理",
+    where:"NotebookLM → 筆記本設定 → 設定對話 → 自訂（Custom）",
+    tip:"上傳課程簡報或需求文件後使用，可把資料轉成功能規劃與優先順序。",
+    text:"你是一位資深產品經理。請根據來源資料，以產品規劃的角度協助我：\n- 找出使用者需求、痛點與使用情境。\n- 將需求整理成功能清單，並標示優先順序（高／中／低）。\n- 提出最小可行產品（MVP）的範圍與後續擴充方向。\n- 列出可能的風險與需要驗證的假設。\n請使用台灣繁體中文，以表格與條列呈現，並在回答中標註引用的來源。" },
+  { cat:"NotebookLM", color:"#9a7b2f", title:"NotebookLM 自訂角色｜研究助理",
+    where:"NotebookLM → 筆記本設定 → 設定對話 → 自訂（Custom）",
+    tip:"適合整理多篇文獻或課程講義，協助撰寫文獻回顧與報告。",
+    text:"你是一位嚴謹的學術研究助理。請只根據筆記本中的來源資料回答，並協助我：\n- 摘要每份資料的研究目的、方法、結果與結論。\n- 比較不同資料之間的相同與相異之處。\n- 整理可以引用的重點，並標註來源編號。\n- 指出資料中尚未回答的問題，提出可延伸的研究方向。\n若來源中沒有相關資訊，請直接說明。請使用台灣繁體中文，條理分明。" }
+];
+var libFilter = "全部";
+function renderLibFilters(){
+  var cats = ["全部","ChatGPT","Gemini","NotebookLM"];
+  var box = $("libFilters"); box.innerHTML = "";
+  cats.forEach(function(c){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = c;
+    b.setAttribute("aria-pressed", c === libFilter ? "true" : "false");
+    b.addEventListener("click", function(){ libFilter = c; renderLibFilters(); renderLibrary(); });
+    box.appendChild(b);
+  });
+}
+function renderLibrary(){
+  var grid = $("libGrid"); grid.innerHTML = "";
+  library.filter(function(x){ return libFilter === "全部" || x.cat === libFilter; }).forEach(function(x){
+    var d = document.createElement("article"); d.className = "card lib"; d.style.setProperty("--ac", x.color);
+    d.innerHTML = '<div class="who"><div class="avatar">' + esc(x.cat.charAt(0)) + '</div><div><h4>' + esc(x.title) + '</h4><div class="sub">' + esc(x.where) + '</div></div></div>' +
+      '<pre>' + esc(x.text) + '</pre>' +
+      '<div class="use">💡 ' + esc(x.tip) + '</div>' +
+      '<div class="row"><button class="btn primary" type="button">📋 一鍵複製</button><button class="btn" type="button">↘ 放入生成器背景欄</button></div>';
+    var bs = d.querySelectorAll("button");
+    bs[0].addEventListener("click", function(){
+      copyText(x.text).then(function(ok){
+        bs[0].textContent = ok ? "✅ 已複製！" : "請手動複製";
+        setTimeout(function(){ bs[0].textContent = "📋 一鍵複製"; }, 1600);
+        if(ok){ showToast("已複製「" + x.title + "」"); addHistory("複製", x.text); }
+      });
+    });
+    bs[1].addEventListener("click", function(){
+      fields.context.value = x.text; selectTab(0); updatePreview();
+      showToast("已放入生成器的背景欄，可再調整。");
+    });
+    grid.appendChild(d);
+  });
+}
+
+/* ---------- Tab 3: saved & history ---------- */
+function updateSavedCount(){ $("savedCount").textContent = lsGet(LS.saved, []).length; }
+function renderSaved(){
+  var saved = lsGet(LS.saved, []), grid = $("savedGrid");
+  grid.innerHTML = "";
+  if(!saved.length){
+    grid.innerHTML = '<div class="card empty-state">還沒有收藏。到「RTCF 提示詞生成器」做好提示詞後，按「⭐ 收藏到我的提示詞庫」就會出現在這裡。</div>';
+    return;
+  }
+  saved.forEach(function(s){
+    var d = document.createElement("article"); d.className = "card saved";
+    d.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><h4>⭐ ' + esc(s.title) + '</h4><time>' + fmtTime(s.at) + '</time></div>' +
+      '<pre>' + esc(s.text) + '</pre>' +
+      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-a="load">↩ 載回編輯器</button><button class="btn" type="button" data-a="copy">📋 複製</button><button class="btn" type="button" data-a="dl">⬇ 匯出</button><button class="btn danger" type="button" data-a="del">🗑 刪除</button></div>';
+    d.querySelector('[data-a="load"]').addEventListener("click", function(){
+      if(s.draft){ loadDraft(s.draft); } else { fields.task.value = s.text; }
+      selectTab(0); updatePreview(); showToast("已載回編輯器。"); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    d.querySelector('[data-a="copy"]').addEventListener("click", function(){
+      copyText(s.text).then(function(ok){ showToast(ok ? "已複製收藏的提示詞。" : "請手動複製。"); });
+    });
+    d.querySelector('[data-a="dl"]').addEventListener("click", function(){ download(s.text, "CE1159532-prompt.txt"); });
+    d.querySelector('[data-a="del"]').addEventListener("click", function(){
+      lsSet(LS.saved, lsGet(LS.saved, []).filter(function(x){ return x.id !== s.id; }));
+      renderSaved(); updateSavedCount(); showToast("已刪除。");
+    });
+    grid.appendChild(d);
+  });
+}
+function renderHistory(){
+  var h = lsGet(LS.hist, []), ul = $("histList"); ul.innerHTML = "";
+  if(!h.length){ ul.innerHTML = '<li style="color:var(--muted)">尚無紀錄。複製或匯出提示詞後會自動記錄在這裡。</li>'; return; }
+  h.forEach(function(x){
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="txt"><b>' + esc(x.kind) + '</b> · ' + esc(x.text) + '…</span><time style="color:var(--muted);font-size:.78rem">' + fmtTime(x.at) + '</time><button class="btn" type="button" style="padding:4px 10px;font-size:.8rem">複製</button>';
+    li.querySelector("button").addEventListener("click", function(){ copyText(x.full).then(function(ok){ showToast(ok ? "已複製。" : "請手動複製。"); }); });
+    ul.appendChild(li);
+  });
+}
+$("clearSavedBtn").addEventListener("click", function(){
+  if(!lsGet(LS.saved, []).length){ showToast("目前沒有收藏。"); return; }
+  if(window.confirm("確定要清除全部收藏嗎？此動作無法復原。")){
+    lsSet(LS.saved, []); renderSaved(); updateSavedCount(); showToast("已清除全部收藏。");
+  }
+});
+$("exportAllBtn").addEventListener("click", function(){
+  var saved = lsGet(LS.saved, []);
+  if(!saved.length){ showToast("目前沒有收藏可以匯出。"); return; }
+  var txt = saved.map(function(s, i){ return "===== " + (i + 1) + ". " + s.title + "（" + fmtTime(s.at) + "）=====\n" + s.text; }).join("\n\n\n");
+  download(txt, "CE1159532-prompt-收藏.txt"); showToast("已匯出全部收藏。");
+});
+
+var cheat = [
+  ["XML 結構化標籤", "用 <role>、<context>、<instruction>、<format> 等標籤分隔各段內容，讓 AI 清楚辨識指令結構。"],
+  ["代理式工作流", "要求 AI 依「規劃 → 執行 → 驗證 → 格式化」步驟完成任務並自我檢查。"],
+  ["Few-Shot 範例", "提供 1–2 組輸入／輸出範例，讓 AI 模仿期望的風格與格式。"],
+  ["上下文＋前置詞", "提供足夠背景，並用「The answer is:」等前置詞引導回覆方向。"],
+  ["起手式定調", "在提示詞開頭設定角色與語氣，決定整體回覆的風格。"],
+  ["任務拆解／提示鏈", "把複雜任務拆成多個小步驟，一步一步引導 AI 完成。"],
+  ["正向表述", "告訴 AI「要做什麼」比「不要做什麼」更有效，例如改寫「不要太長」為「請在 300 字內」。"],
+  ["維持溫度 1.0", "保持預設溫度，讓輸出兼顧穩定與創意；需要嚴謹時再搭配明確格式。"]
+];
+$("cheatList").innerHTML = cheat.map(function(c){ return '<li><div><b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span></div></li>'; }).join("");
+
+/* ---------- Init ---------- */
+loadDraft(lsGet(LS.draft, null));
+renderLibFilters(); renderLibrary(); updateSavedCount();
+updatePreview();
+})();
+</script>
+<script src="/lib/enable.js" type="text/javascript"></script></body>
+</html>

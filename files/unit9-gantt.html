@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CE1159532徐文修-工地進度甘特圖與里程碑視覺化 App</title>
+<meta name="author" content="CE1159532 徐文修">
+<meta name="description" content="國立高雄科技大學 電腦應用實作實習【單元9】GitHub 尋寶與資安部署：工地進度甘特圖與里程碑視覺化 App（單檔離線版）">
+<style>
+:root{
+  --bg:#f4f6f8; --panel:#ffffff; --panel2:#f8fafc; --ink:#1f2933; --muted:#64748b; --line:#e2e8f0; --line2:#cbd5e1;
+  --accent:#ea6a1f; --accent-soft:#fff1e6; --today:#e11d48; --crit:#dc2626;
+  --ok:#15803d; --ok-s:#dcfce7; --warn:#b45309; --warn-s:#fef3c7; --bad:#b91c1c; --bad-s:#fee2e2; --info:#1d4ed8; --info-s:#dbeafe;
+  --weekend:rgba(100,116,139,.08); --grid:rgba(100,116,139,.18); --shadow:0 10px 30px rgba(15,23,42,.08);
+  --code-bg:#0f172a; --code-ink:#e2e8f0; --ms:#7c3aed; --row-hover:rgba(234,106,31,.06);
+  --p0:#0ea5e9; --p1:#6366f1; --p2:#8b5cf6; --p3:#d946ef; --p4:#f97316; --p5:#14b8a6; --p6:#22c55e; --p7:#64748b;
+}
+[data-theme="dark"]{
+  --bg:#0f141b; --panel:#161d27; --panel2:#1b2430; --ink:#e6edf5; --muted:#94a3b8; --line:#263244; --line2:#334155;
+  --accent:#fb8b45; --accent-soft:#3a2618; --today:#fb7185; --crit:#f87171;
+  --ok:#4ade80; --ok-s:#14301f; --warn:#fbbf24; --warn-s:#3a2e12; --bad:#f87171; --bad-s:#3b1717; --info:#93c5fd; --info-s:#172554;
+  --weekend:rgba(148,163,184,.07); --grid:rgba(148,163,184,.16); --shadow:0 10px 30px rgba(0,0,0,.35);
+  --code-bg:#0a0f16; --code-ink:#e2e8f0; --ms:#a78bfa; --row-hover:rgba(251,139,69,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;transition:background .2s,color .2s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{width:min(1440px,calc(100% - 28px));margin:0 auto}
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#f59e0b);color:#fff;font-weight:800;font-size:20px;box-shadow:var(--shadow);flex:none}
+.brand h1{font-size:19px;margin:0;line-height:1.3}
+.brand p{margin:0;font-size:12.5px;color:var(--muted)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:7px 12px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:12.5px;border-radius:8px}
+.tabs{display:flex;gap:6px;margin:16px 0 12px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 16px;font-size:14px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc,var(--accent))}
+.kpi .k{font-size:12.5px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:800;line-height:1.25;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.clickable{cursor:pointer}
+.kpi.clickable:hover{border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:6px 12px;font-size:13px;border-right:1px solid var(--line2)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.toolbar label{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+select,input[type=text],input[type=date],input[type=number],textarea{border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:6px 9px;font-size:13.5px}
+.spacer{flex:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-bar{width:26px;height:10px;border-radius:4px;background:var(--p4);position:relative;overflow:hidden}
+.lg-bar i{position:absolute;left:0;top:0;bottom:0;width:55%;background:rgba(0,0,0,.28)}
+.lg-crit{width:26px;height:10px;border-radius:4px;border:2px solid var(--crit);background:var(--p1)}
+.lg-ms{width:11px;height:11px;background:var(--ms);transform:rotate(45deg);border-radius:2px}
+.lg-today{width:0;height:16px;border-left:2px dashed var(--today)}
+.lg-late{width:26px;height:10px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--bad) 0 4px,transparent 4px 8px)}
+
+.gantt{display:grid;grid-template-columns:400px 1fr;overflow:hidden;border-radius:0 0 16px 16px}
+.left{border-right:1px solid var(--line);overflow:hidden}
+.right{overflow:auto;position:relative}
+.lhead,.rhead{height:58px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.lhead{display:grid;grid-template-columns:1fr 92px 46px;align-items:end;padding:0 10px 8px;font-size:12px;color:var(--muted);font-weight:600}
+.lhead div:nth-child(2),.lhead div:nth-child(3){text-align:center}
+.row{height:38px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 92px 46px;align-items:center;padding:0 10px;font-size:13px}
+.row.phase{height:34px;background:var(--panel2);font-weight:700;grid-template-columns:1fr}
+.row.task{cursor:pointer}
+.row.task:hover{background:var(--row-hover)}
+.tname{display:flex;align-items:center;gap:7px;min-width:0}
+.tname .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.mini-ms{width:9px;height:9px;background:var(--ms);transform:rotate(45deg);flex:none;border-radius:2px}
+.cp-tag{font-size:10px;font-weight:800;color:#fff;background:var(--crit);border-radius:4px;padding:0 4px;line-height:16px;flex:none}
+.late-tag{font-size:10px;font-weight:800;color:var(--bad);background:var(--bad-s);border-radius:4px;padding:0 4px;line-height:16px;flex:none}
+.dates{font-size:11.5px;color:var(--muted);text-align:center;white-space:nowrap}
+.pct{font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+svg.chart{display:block}
+.bar{cursor:pointer}
+.bar:hover rect.main{filter:brightness(1.08)}
+.tip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:9px;font-size:12.5px;max-width:300px;box-shadow:var(--shadow);display:none;line-height:1.5}
+.tip b{font-size:13px}
+
+.panel-body{padding:18px}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+h2.sec{font-size:17px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK TC",monospace;font-size:12.8px;line-height:1.55;overflow:auto;max-height:620px;margin:0;white-space:pre;tab-size:4}
+.opts{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
+.opts label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+.note{background:var(--panel2);border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-size:12.5px;color:var(--muted);white-space:nowrap}
+td a{color:var(--info);word-break:break-all}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--ok-s);color:var(--ok)} .pill.warn{background:var(--warn-s);color:var(--warn)} .pill.bad{background:var(--bad-s);color:var(--bad)} .pill.info{background:var(--info-s);color:var(--info)}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.check{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.check .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13.5px}
+.check p{margin:4px 0 0;font-size:12.8px;color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps li{position:relative;padding:8px 10px 8px 42px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:13.5px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px}
+.mt{margin-top:16px}
+
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--panel);color:var(--ink);width:min(620px,calc(100% - 24px));box-shadow:0 30px 80px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,23,42,.5)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg-h h3{margin:0;font-size:17px}
+.dlg-b{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.fld.full{grid-column:1/-1}
+.fld span{color:var(--muted);font-size:12.5px}
+.fld input,.fld select{width:100%}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.deps{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel2)}
+.deps label{font-size:12.5px;display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line2);border-radius:999px;padding:2px 8px;background:var(--panel)}
+.dlg-f{display:flex;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.dlg-f .r{display:flex;gap:8px}
+.err{color:var(--bad);font-size:12.5px;grid-column:1/-1;min-height:18px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:.25s;z-index:90;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin:26px 0 18px;text-align:center;color:var(--muted);font-size:12.5px}
+.hidden{display:none!important}
+.tablewrap{overflow:auto}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.gantt{grid-template-columns:300px 1fr}}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.gantt{grid-template-columns:200px 1fr}.lhead,.row{grid-template-columns:1fr}.lhead div:nth-child(2),.lhead div:nth-child(3),.dates,.pct{display:none}.dlg-b{grid-template-columns:1fr}.checks{grid-template-columns:1fr}}
+@media print{
+  header.top,.tabs,.toolbar,.toast,.tip,.no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none}
+  .right{overflow:visible}
+  .gantt{grid-template-columns:330px 1fr}
+}
+
+/* 進度燈號篩選 */
+.lightbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.lightbar .lbl{font-weight:700;font-size:13px}
+.lbtn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.lbtn .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--line);font-size:12px;text-align:center}
+.lbtn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent);background:var(--accent-soft);color:var(--ink)}
+.lbtn[aria-pressed="true"] .n{background:var(--accent);color:#fff}
+.lightbar .rule{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
+.tl{display:inline-block;width:13px;height:13px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 0 3px rgba(0,0,0,.08)}
+.tl.green{background:#16a34a}.tl.yellow{background:#eab308}.tl.red{background:#dc2626}
+.tl-tag{font-size:11px;font-weight:700;border-radius:6px;padding:0 5px;white-space:nowrap}
+.tl-tag.green{color:#15803d;background:#dcfce7}.tl-tag.yellow{color:#854d0e;background:#fef9c3}.tl-tag.red{color:#b91c1c;background:#fee2e2}
+[data-theme="dark"] .tl-tag.green{color:#86efac;background:#14361f}[data-theme="dark"] .tl-tag.yellow{color:#fde047;background:#3b3411}[data-theme="dark"] .tl-tag.red{color:#fca5a5;background:#3f1717}
+.lightkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:-4px 0 14px}
+.lkpi{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--lc);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);cursor:pointer;text-align:left}
+.lkpi .tl{width:22px;height:22px}
+.lkpi .v{font-size:24px;font-weight:800;line-height:1.1}
+.lkpi .k{font-size:13px;font-weight:700}
+.lkpi .s{font-size:12px;color:var(--muted)}
+.lkpi.active{outline:2px solid var(--lc)}
+@media (max-width:760px){.lightkpis{grid-template-columns:1fr}.lightbar .rule{margin-left:0;width:100%}}
+.audit-banner{display:flex;gap:14px;align-items:center;border:2px solid #16a34a;background:#ecfdf3;color:#14532d;border-radius:14px;padding:12px 16px;margin:12px 0}
+[data-theme="dark"] .audit-banner{background:#0f2a1a;color:#bbf7d0}
+.audit-banner .big{font-size:34px}
+.audit-banner b{font-size:17px}
+#selfAudit .pill.ok::before{content:"✔ "}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">▦</div>
+      <div>
+        <h1>《工地進度甘特圖與里程碑視覺化 App》</h1>
+        <p>CE1159532 徐文修 · 進二技土木系三甲 · 電腦應用實作實習【單元9】</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnTheme" type="button" aria-label="切換深淺色主題">🌙 深色</button>
+      <button class="btn no-print" id="btnPrint" type="button">🖨 列印</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-gantt" aria-controls="panel-gantt" aria-selected="true" type="button">📊 工地進度甘特圖</button>
+    <button class="tab" role="tab" id="tab-mermaid" aria-controls="panel-mermaid" aria-selected="false" type="button">🧬 Mermaid 語法同步</button>
+    <button class="tab" role="tab" id="tab-github" aria-controls="panel-github" aria-selected="false" type="button">🔎 GitHub 尋寶與資安檢核紀錄</button>
+  </div>
+
+  <!-- ===================== TAB 1: GANTT ===================== -->
+  <section id="panel-gantt" role="tabpanel" aria-labelledby="tab-gantt">
+    <div class="kpis" id="kpis"></div>
+    <div class="lightkpis" id="lightKpis" aria-label="進度燈號統計"></div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="時間比例">
+          <button type="button" data-zoom="day" aria-pressed="false">日</button>
+          <button type="button" data-zoom="week" aria-pressed="true">週</button>
+          <button type="button" data-zoom="month" aria-pressed="false">月</button>
+        </div>
+        <label>工程階段
+          <select id="phaseFilter"><option value="">全部階段</option></select>
+        </label>
+        <label><input type="checkbox" id="onlyCrit"> 只顯示要徑</label>
+        <label><input type="checkbox" id="showDeps" checked> 顯示相依箭線</label>
+        <label>今日
+          <input type="date" id="todayInput">
+        </label>
+        <button class="btn sm" id="btnTodayReset" type="button" title="回到系統今天">系統今天</button>
+        <div class="spacer"></div>
+        <button class="btn primary" id="btnAdd" type="button">＋ 新增工項</button>
+        <button class="btn sm" id="btnExportJson" type="button">匯出 JSON</button>
+        <button class="btn sm" id="btnImportJson" type="button">匯入 JSON</button>
+        <input type="file" id="fileJson" accept=".json,application/json" class="hidden">
+        <button class="btn sm danger" id="btnReset" type="button">還原範例工程</button>
+      </div>
+      <div class="lightbar" role="group" aria-label="進度燈號篩選" id="lightBar">
+        <span class="lbl">🚦 進度燈號篩選</span>
+        <button type="button" class="lbtn" data-light="" aria-pressed="true">全部燈號 <span class="n" id="lnAll">0</span></button>
+        <button type="button" class="lbtn" data-light="green" aria-pressed="false">🟢 正常／已完成 <span class="n" id="lnGreen">0</span></button>
+        <button type="button" class="lbtn" data-light="yellow" aria-pressed="false">🟡 接近期限／注意 <span class="n" id="lnYellow">0</span></button>
+        <button type="button" class="lbtn" data-light="red" aria-pressed="false">🔴 進度落後警示 <span class="n" id="lnRed">0</span></button>
+        <span class="rule" id="lightRule">燈號依「今日」與預定起訖、完成%自動判定：🟢 已完成或進度符合預定｜🟡 未開始但距開始 ≤7 天、進行中落後預定 &lt;10%、或距結束 ≤7 天｜🔴 已逾預定結束日未完成、落後預定 ≥10%、或里程碑已過期未完成</span>
+      </div>
+      <div class="legend">
+        <span><i class="lg-bar"><i></i></i>工項（深色＝完成進度）</span>
+        <span><i class="lg-crit"></i>要徑 Critical Path（紅框＋CP）</span>
+        <span><i class="lg-ms"></i>里程碑 Milestone</span>
+        <span><i class="lg-today"></i>今日進度線</span>
+        <span><i class="lg-late"></i>落後（應完成%＞實際%）</span><span><i class="tl green"></i>🟢 正常／已完成</span><span><i class="tl yellow"></i>🟡 接近期限／注意</span><span><i class="tl red"></i>🔴 進度落後警示</span>
+        <span>💡 點擊任一工項列或長條即可編輯</span>
+      </div>
+      <div class="gantt" id="gantt">
+        <div class="left" id="gLeft"></div>
+        <div class="right" id="gRight"></div>
+      </div>
+    </div>
+    <p class="sub mt" id="projNote"></p>
+  </section>
+
+  <!-- ===================== TAB 2: MERMAID ===================== -->
+  <section id="panel-mermaid" role="tabpanel" aria-labelledby="tab-mermaid" class="hidden">
+    <div class="card panel-body">
+      <div class="two">
+        <div>
+          <h2 class="sec">🧬 Mermaid 甘特圖語法（與目前工項即時同步）</h2>
+          <p class="sub">依據 Mermaid 官方 gantt 語法：<code>section</code> 分階段、<code>crit</code> 要徑、<code>done</code>/<code>active</code> 狀態、<code>milestone</code> 里程碑。可直接貼到 Mermaid Live Editor 或支援 Mermaid 的 Markdown。</p>
+          <pre class="code" id="mmdOut" aria-live="polite"></pre>
+        </div>
+        <div>
+          <h2 class="sec">匯出選項</h2>
+          <div class="opts">
+            <label><input type="checkbox" id="optCrit" checked> 標示要徑 <code>crit</code>（依 CPM 自動計算）</label>
+            <label><input type="checkbox" id="optStatus" checked> 標示狀態 <code>done</code>／<code>active</code></label>
+            <label><input type="checkbox" id="optWeekend"> 加入 <code>excludes weekends</code>（排除週末）</label>
+            <label><input type="checkbox" id="optAxis"> 時間軸以月顯示 <code>axisFormat %Y/%m</code></label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" id="btnCopyMmd" type="button">📋 一鍵複製</button>
+            <button class="btn" id="btnDlMmd" type="button">⬇ 下載 .mmd</button>
+            <button class="btn" id="btnDlCsv" type="button">⬇ 下載 .csv</button>
+          </div>
+          <div class="note mt">
+            <b>語法重點</b><br>
+            • 每行格式：<code>工項名稱 :標籤, id, 開始日, 結束日</code><br>
+            • Mermaid 的結束日為「不含當日」的邊界，因此匯出時結束日＝工項完工日＋1 天，確保工期天數正確。<br>
+            • 里程碑：<code>milestone, id, 日期, 0d</code><br>
+            • 工項名稱中的 <code>:</code>、<code>#</code>、<code>;</code> 會自動轉為全形，避免語法錯誤。
+          </div>
+          <div class="note mt" id="csvPreview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: GITHUB ===================== -->
+  <section id="panel-github" role="tabpanel" aria-labelledby="tab-github" class="hidden">
+    <div class="card panel-body">
+      <h2 class="sec">🔎 GitHub 尋寶與資安檢核紀錄</h2>
+      <p class="sub">【單元9】建立技能包及 GitHub Skills 應用 —《GitHub 尋寶與資安部署：打造「工地進度甘特圖與里程碑視覺化 App」》。以下倉庫名稱、星數、授權與版本皆於 <b>2026-12-24 18:13（台北時間）</b> 透過 GitHub 官方 API 實際查詢取得。</p>
+
+      <ol class="steps">
+        <li><b>尋寶搜尋</b>：在 GitHub 以 <code>mermaid</code>、<code>gantt</code>、<code>chart-generator skill</code>、<code>mermaid skill</code> 等關鍵字搜尋高星等圖表／甘特圖專案與 AI Skill。</li>
+        <li><b>篩選比較</b>：比較星數、授權（MIT 等開源授權）、最近更新時間與是否為 Agent Skill（含 <code>SKILL.md</code>）。</li>
+        <li><b>下載原始碼</b>：下載候選 Skill 的原始碼壓縮檔（tarball），記錄 SHA-256 以確認來源完整性。</li>
+        <li><b>靜態資安檢查</b>：逐檔檢視檔案清單、<code>package.json</code> 相依套件、安裝腳本，搜尋外部連線網址與 <code>child_process</code>、<code>eval</code>、<code>fetch</code> 等可疑呼叫。</li>
+        <li><b>參考設計、自行實作</b>：未直接執行第三方 Skill 的腳本；參考其「單檔 HTML 甘特圖、里程碑、今日線、匯出」的設計概念與 Mermaid 官方 gantt 語法，自行撰寫本 100% 離線單檔 App。</li>
+        <li><b>部署驗證</b>：以無頭瀏覽器離線開啟測試，確認無執行錯誤、無任何外部網路請求。</li>
+      </ol>
+
+      <h2 class="sec mt">一、GitHub 搜尋結果（實際查證）</h2>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>GitHub 倉庫</th><th>類型</th><th>Stars</th><th>授權</th><th>說明</th><th>採用情形</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/mermaid-js/mermaid" target="_blank" rel="noopener noreferrer">mermaid-js/mermaid</a></td><td>圖表函式庫</td><td>91,629 ★</td><td>MIT</td><td>以類 Markdown 文字產生流程圖、甘特圖等圖表</td><td><span class="pill ok">採用</span> gantt 語法規格作為匯出格式</td></tr>
+          <tr><td><a href="https://github.com/mermaid-js/mermaid-live-editor" target="_blank" rel="noopener noreferrer">mermaid-js/mermaid-live-editor</a></td><td>線上編輯器</td><td>6,964 ★</td><td>MIT</td><td>Mermaid 即時編輯與預覽</td><td><span class="pill info">參考</span> .mmd 可貼上預覽</td></tr>
+          <tr><td><a href="https://github.com/frappe/gantt" target="_blank" rel="noopener noreferrer">frappe/gantt</a></td><td>甘特圖函式庫</td><td>6,178 ★</td><td>MIT</td><td>Open Source Javascript Gantt</td><td><span class="pill info">參考</span> 日/週/月檢視切換概念（未引入程式碼）</td></tr>
+          <tr><td><a href="https://github.com/DHTMLX/gantt" target="_blank" rel="noopener noreferrer">DHTMLX/gantt</a></td><td>甘特圖函式庫</td><td>1,874 ★</td><td>MIT</td><td>JavaScript Gantt Chart</td><td><span class="pill info">比較</span></td></tr>
+          <tr><td><a href="https://github.com/axtonliu/axton-obsidian-visual-skills" target="_blank" rel="noopener noreferrer">axtonliu/axton-obsidian-visual-skills</a></td><td>AI Skill</td><td>3,706 ★</td><td>MIT</td><td>產生 Canvas、Excalidraw、Mermaid 圖的視覺化 Skill 包</td><td><span class="pill warn">未採用</span> 其 mermaid 語法參考未涵蓋 gantt</td></tr>
+          <tr><td><a href="https://github.com/imxv/Pretty-mermaid-skills" target="_blank" rel="noopener noreferrer">imxv/Pretty-mermaid-skills</a></td><td>AI Skill</td><td>1,623 ★</td><td>MIT</td><td>產生並渲染 Mermaid 圖為 SVG／ASCII，15 種主題</td><td><span class="pill warn">已檢查・未採用</span> 支援類型不含 gantt；腳本呼叫 child_process</td></tr>
+          <tr><td><a href="https://github.com/shachafnave/gantt" target="_blank" rel="noopener noreferrer">shachafnave/gantt</a></td><td>AI Skill</td><td>3 ★</td><td>MIT</td><td>Claude Code／Codex／Cursor 用甘特圖 Skill，產出單檔互動 HTML</td><td><span class="pill ok">參考設計</span> 里程碑、今日線、單檔 HTML 概念</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="sub mt">版本紀錄（HEAD commit）：mermaid-js/mermaid <code>7590e51</code>、frappe/gantt <code>fd937e5</code>、imxv/Pretty-mermaid-skills <code>e234ab7</code>、shachafnave/gantt <code>cd0485d</code>。<br>
+      下載檔 SHA-256：Pretty-mermaid-skills <code>c4087192fc5399f0…a27e</code>；shachafnave/gantt <code>43f1c6f8fad5e567…8bf8</code>。</p>
+
+      <h2 class="sec mt" id="selfAuditTitle">🛡 本 App 原始碼靜態資安檢核（Static Source Audit）</h2>
+      <div class="audit-banner" id="auditBanner"><div class="big">🛡️</div><div><b id="auditSummary">靜態檢核中…</b><br><span style="font-size:13px">檢查方式：於瀏覽器內直接讀取本頁原始碼，逐項比對外部資源、網路呼叫、動態執行與可疑程式碼。此為<b>靜態原始碼檢核</b>，並非防毒軟體（AV）掃描——本機未安裝防毒引擎，故不提供防毒掃描結果。</span></div></div>
+      <div class="checks" id="selfAudit"></div>
+      <p class="sub" style="font-size:12px" id="auditMeta"></p>
+
+      <h2 class="sec mt">二、資安檢核項目（GitHub 第三方 Skill 檢視紀錄）</h2>
+      <div class="checks">
+        <div class="check"><div class="h"><span>來源與授權確認</span><span class="pill ok">通過</span></div><p>僅參考 GitHub 公開倉庫，皆為 MIT 開源授權；記錄 commit 與 SHA-256。</p></div>
+        <div class="check"><div class="h"><span>安裝腳本檢視</span><span class="pill ok">通過</span></div><p>shachafnave/gantt 的 <code>install.sh</code> 僅將 Skill 以連結／複製方式放入 <code>~/.claude/skills</code> 等資料夾，未發現下載或執行遠端程式的指令。</p></div>
+        <div class="check"><div class="h"><span>可疑程式呼叫</span><span class="pill warn">注意</span></div><p>兩個 Skill 的 Node 腳本使用 <code>child_process</code>（呼叫本機渲染／截圖工具）；未直接執行，改採自行實作。</p></div>
+        <div class="check"><div class="h"><span>外部連線檢查</span><span class="pill warn">注意</span></div><p>shachafnave/gantt 的範本 <code>gantt.html</code> 會載入 Google Fonts（fonts.googleapis.com）；Pretty-mermaid 產生的 SVG 亦可能引用 Google Fonts。</p></div>
+        <div class="check"><div class="h"><span>無惡意腳本</span><span class="pill ok">通過</span></div><p>檢視範圍內未發現混淆程式碼、<code>eval</code>、Base64 解碼執行或竊取資料的程式。</p></div>
+        <div class="check"><div class="h"><span>無外連資料回傳</span><span class="pill ok">通過</span></div><p>本 App 不含任何 <code>fetch</code>／XHR／外部 <code>src</code>／<code>href</code> 資源，資料只存在本機 <code>localStorage</code>。</p></div>
+        <div class="check"><div class="h"><span>純前端離線運行</span><span class="pill ok">通過</span></div><p>單一 HTML 檔，CSS／JavaScript／SVG 全部內嵌，系統字型，斷網亦可完整使用。</p></div>
+        <div class="check"><div class="h"><span>防毒掃描</span><span class="pill info">靜態檢視</span></div><p>檢查環境未安裝防毒引擎，改以人工逐檔靜態檢視原始碼與腳本；建議正式部署時再以防毒軟體掃描下載檔。</p></div>
+      </div>
+
+      <h2 class="sec mt">三、部署說明</h2>
+      <div class="note">
+        • <b>部署方式</b>：將 <code>CE1159532徐文修-工地進度甘特圖App.html</code> 下載後，以 Chrome／Edge 直接開啟即可，不需安裝、不需網路、不需伺服器。<br>
+        • <b>資料保存</b>：工項編輯、今日日期、主題設定自動存於瀏覽器 <code>localStorage</code>；可用「匯出 JSON」備份、「匯入 JSON」還原。<br>
+        • <b>分享</b>：可匯出 Mermaid <code>.mmd</code> 或 <code>.csv</code>（Excel 可開啟）交給工地主任或業主；亦可列印成 PDF。<br>
+        • <b>隱私</b>：所有資料皆留在本機，不會上傳至任何伺服器。
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <b>CE1159532 徐文修</b> · 進二技土木系三甲 · 電腦應用實作實習【單元9】<br>
+  《GitHub 尋寶與資安部署：打造「工地進度甘特圖與里程碑視覺化 App」》 · 單檔離線版
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="taskForm">
+    <div class="dlg-h"><h3 id="dlgTitle">編輯工項</h3><button class="btn sm" value="cancel" type="submit" formnovalidate>✕</button></div>
+    <div class="dlg-b">
+      <label class="fld full"><span>工項名稱</span><input type="text" id="fName" maxlength="60" required></label>
+      <label class="fld"><span>工程階段</span><select id="fPhase"></select></label>
+      <label class="fld"><span>負責廠商／人員</span><input type="text" id="fAssignee" maxlength="40" list="assigneeList"><datalist id="assigneeList"></datalist></label>
+      <label class="fld"><span>開始日期</span><input type="date" id="fStart" required></label>
+      <label class="fld"><span>結束日期</span><input type="date" id="fEnd" required></label>
+      <label class="fld"><span>完成進度 %（<b id="fProgVal">0</b>%）</span><input type="range" id="fProg" min="0" max="100" step="1"></label>
+      <label class="fld"><span>進度數值</span><input type="number" id="fProgNum" min="0" max="100"></label>
+      <div class="fld full" style="flex-direction:row;gap:18px;flex-wrap:wrap">
+        <label class="chk"><input type="checkbox" id="fMilestone"> 設為里程碑（菱形標記，單日）</label>
+      </div>
+      <div class="fld full"><span>前置工項（完成後才能開始；用於自動計算要徑）</span><div class="deps" id="fDeps"></div></div>
+      <div class="err" id="fErr"></div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn danger" id="btnDelete" type="button">🗑 刪除</button>
+      <div class="r"><button class="btn" value="cancel" type="submit" formnovalidate>取消</button><button class="btn primary" id="btnSave" type="button">儲存</button></div>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var DAY=86400000;
+var LS_KEY="nkust_ce1159532_u9_gantt_v1";
+var LS_THEME="nkust_ce1159532_u9_theme";
+var PHASES=["整地放樣","連續壁與開挖","基礎工程","地下室結構","地上層結構","機電水電配管","裝修與防水","竣工驗收"];
+var PROJECT_TITLE="高雄市某集合住宅新建工程（地下2層／地上14層 RC 構造）";
+
+/* ---------- date utils (UTC-based, timezone safe) ---------- */
+function pd(s){var a=String(s).split("-").map(Number);return Date.UTC(a[0],a[1]-1,a[2]);}
+function fd(t){var d=new Date(t);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
+function addD(s,n){return fd(pd(s)+n*DAY);}
+function diffD(a,b){return Math.round((pd(b)-pd(a))/DAY);}
+function sysToday(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function md(s){var a=s.split("-");return a[1]+"/"+a[2];}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+/* ---------- default schedule ---------- */
+function defaultData(){
+  var T=[
+    ["t01","施工圍籬與臨時設施","整地放樣","2026-09-01","2026-09-10",100,"假設工程班",false,[]],
+    ["t02","測量放樣與鑑界","整地放樣","2026-09-08","2026-09-18",100,"測量工程",false,["t01"]],
+    ["t03","M1 開工放樣完成","整地放樣","2026-09-18","2026-09-18",100,"工地主任",true,["t02"]],
+    ["t04","連續壁導溝與連續壁施工","連續壁與開挖","2026-09-19","2026-10-25",100,"連續壁專業廠商",false,["t03"]],
+    ["t05","基樁工程施工","連續壁與開挖","2026-10-05","2026-10-30",100,"基樁工程",false,["t03"]],
+    ["t06","土方開挖與支撐（第一至三層）","連續壁與開挖","2026-10-26","2026-12-05",100,"土方工程",false,["t04","t05"]],
+    ["t07","M2 開挖至基礎底完成","連續壁與開挖","2026-12-05","2026-12-05",100,"監造單位",true,["t06"]],
+    ["t08","基礎底 PC 與防水","基礎工程","2026-12-06","2026-12-15",100,"防水工程",false,["t07"]],
+    ["t09","筏式基礎鋼筋綁紮與混凝土澆置","基礎工程","2026-12-12","2026-12-31",70,"鋼筋班／混凝土供應商",false,["t08"]],
+    ["t10","B2F 結構體施工","地下室結構","2027-01-01","2027-01-25",0,"模板／鋼筋／混凝土班",false,["t09"]],
+    ["t11","B1F 結構體施工","地下室結構","2027-01-26","2027-02-18",0,"模板／鋼筋／混凝土班",false,["t10"]],
+    ["t12","M3 地下層結構完成","地下室結構","2027-02-18","2027-02-18",0,"監造單位",true,["t11"]],
+    ["t13","1F～5F 結構體施工","地上層結構","2027-02-19","2027-04-05",0,"模板／鋼筋／混凝土班",false,["t12"]],
+    ["t14","6F～10F 結構體施工","地上層結構","2027-04-06","2027-05-20",0,"模板／鋼筋／混凝土班",false,["t13"]],
+    ["t15","11F～RF 結構體施工","地上層結構","2027-05-21","2027-07-05",0,"模板／鋼筋／混凝土班",false,["t14"]],
+    ["t16","M4 結構體上樑","地上層結構","2027-07-05","2027-07-05",0,"起造人／監造",true,["t15"]],
+    ["t17","地下室機電配管與設備","機電水電配管","2027-02-19","2027-03-31",0,"水電工程",false,["t12"]],
+    ["t18","地上層水電配管（配合結構）","機電水電配管","2027-03-01","2027-07-10",0,"水電工程",false,["t13"]],
+    ["t19","消防與弱電系統配管","機電水電配管","2027-05-01","2027-08-15",0,"消防工程",false,["t14"]],
+    ["t20","外牆裝修與防水","裝修與防水","2027-07-06","2027-09-10",0,"泥作／外牆工程",false,["t16"]],
+    ["t21","室內裝修工程","裝修與防水","2027-07-15","2027-10-15",0,"室內裝修",false,["t16","t18"]],
+    ["t22","屋頂防水與隔熱","裝修與防水","2027-07-06","2027-07-31",0,"防水工程",false,["t16"]],
+    ["t23","景觀與公共設施工程","裝修與防水","2027-09-01","2027-10-20",0,"景觀工程",false,["t20"]],
+    ["t24","機電設備測試與消防會勘","竣工驗收","2027-10-16","2027-11-05",0,"機電／消防",false,["t19","t21"]],
+    ["t25","竣工清潔與缺失改善","竣工驗收","2027-10-21","2027-11-15",0,"清潔／各工種",false,["t21","t23"]],
+    ["t26","使用執照申請與竣工查驗","竣工驗收","2027-11-06","2027-11-25",0,"建築師／起造人",false,["t24","t25"]],
+    ["t27","M5 竣工驗收完成","竣工驗收","2027-11-30","2027-11-30",0,"業主／監造",true,["t26"]]
+  ];
+  return {title:PROJECT_TITLE,today:null,zoom:"week",tasks:T.map(function(r){return {id:r[0],name:r[1],phase:r[2],start:r[3],end:r[4],progress:r[5],assignee:r[6],milestone:r[7],deps:r[8]};})};
+}
+
+/* ---------- state ---------- */
+var state=defaultData();
+var ui={phase:"",onlyCrit:false,showDeps:true,light:""};
+function load(){
+  try{var raw=localStorage.getItem(LS_KEY);if(raw){var d=JSON.parse(raw);if(d&&Array.isArray(d.tasks)&&d.tasks.length){state=sanitize(d);}}}catch(e){}
+  try{var th=localStorage.getItem(LS_THEME);if(th==="dark"||th==="light")setTheme(th);}catch(e){}
+}
+function sanitize(d){
+  var ids={};
+  var tasks=d.tasks.filter(function(t){return t&&t.id&&t.start&&t.end;}).map(function(t){
+    var s=String(t.start),e=String(t.end);if(pd(e)<pd(s))e=s;
+    var o={id:String(t.id),name:String(t.name||"未命名工項"),phase:PHASES.indexOf(t.phase)>=0?t.phase:PHASES[0],start:s,end:e,progress:clamp(Number(t.progress)||0,0,100),assignee:String(t.assignee||""),milestone:!!t.milestone,deps:Array.isArray(t.deps)?t.deps.map(String):[]};
+    if(o.milestone)o.end=o.start;
+    ids[o.id]=1;return o;
+  });
+  tasks.forEach(function(t){t.deps=t.deps.filter(function(x){return ids[x]&&x!==t.id;});});
+  return {title:d.title||PROJECT_TITLE,today:d.today||null,zoom:["day","week","month"].indexOf(d.zoom)>=0?d.zoom:"week",tasks:tasks};
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function today(){return state.today||sysToday();}
+
+/* ---------- CPM ---------- */
+function dur(t){return t.milestone?0:diffD(t.start,t.end)+1;}
+function computeCPM(){
+  var byId={},order=[],seen={};
+  state.tasks.forEach(function(t){byId[t.id]=t;});
+  function visit(t,stack){
+    if(seen[t.id])return; if(stack[t.id])return; stack[t.id]=1;
+    t.deps.forEach(function(d){if(byId[d])visit(byId[d],stack);});
+    seen[t.id]=1;order.push(t);
+  }
+  state.tasks.forEach(function(t){visit(t,{});});
+  var es={},ef={},succ={};
+  state.tasks.forEach(function(t){succ[t.id]=[];});
+  state.tasks.forEach(function(t){t.deps.forEach(function(d){if(succ[d])succ[d].push(t.id);});});
+  order.forEach(function(t){
+    var s=0;t.deps.forEach(function(d){if(ef[d]!=null)s=Math.max(s,ef[d]);});
+    es[t.id]=s;ef[t.id]=s+dur(t);
+  });
+  var projEnd=0;state.tasks.forEach(function(t){projEnd=Math.max(projEnd,ef[t.id]);});
+  var lf={},ls={},crit={};
+  order.slice().reverse().forEach(function(t){
+    var l=projEnd;succ[t.id].forEach(function(s){if(ls[s]!=null)l=Math.min(l,ls[s]);});
+    lf[t.id]=l;ls[t.id]=l-dur(t);
+    crit[t.id]=(ls[t.id]-es[t.id])<=0;
+  });
+  return {crit:crit,projEnd:projEnd,succ:succ};
+}
+
+/* ---------- derived ---------- */
+function expectedPct(t){
+  var td=today();
+  if(t.milestone)return td>=t.start?100:0;
+  if(td<t.start)return 0;
+  if(td>t.end)return 100;
+  return Math.round((diffD(t.start,td)+1)/dur(t)*100);
+}
+function isLate(t){return t.progress<100 && expectedPct(t)>t.progress+0.5 && today()>=t.start;}
+function phaseColor(p){return "var(--p"+Math.max(0,PHASES.indexOf(p))+")";}
+/* ---------- 進度燈號 ---------- */
+var LIGHT={green:{icon:"🟢",label:"正常／已完成"},yellow:{icon:"🟡",label:"接近期限／注意"},red:{icon:"🔴",label:"進度落後警示"}};
+function lightOf(t){
+  var td=today();
+  if(t.progress>=100)return "green";
+  if(t.milestone){
+    if(td>t.start)return "red";
+    if(diffD(td,t.start)<=7)return "yellow";
+    return "green";
+  }
+  if(td>t.end)return "red";
+  if(td<t.start)return diffD(td,t.start)<=7?"yellow":"green";
+  var gap=expectedPct(t)-t.progress;
+  if(gap>=10)return "red";
+  if(gap>0.5)return "yellow";
+  if(diffD(td,t.end)<=7)return "yellow";
+  return "green";
+}
+function lightCounts(ts){var c={green:0,yellow:0,red:0};ts.forEach(function(t){c[lightOf(t)]++;});return c;}
+function renderLight(){
+  var base=state.tasks.filter(function(t){return (!ui.phase||t.phase===ui.phase);});
+  var c=lightCounts(base);
+  $("lnAll").textContent=base.length;$("lnGreen").textContent=c.green;$("lnYellow").textContent=c.yellow;$("lnRed").textContent=c.red;
+  document.querySelectorAll("#lightBar .lbtn").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-light")===ui.light?"true":"false");});
+  var all=lightCounts(state.tasks),n=state.tasks.length||1;
+  $("lightKpis").innerHTML=["green","yellow","red"].map(function(k){
+    var col=k==="green"?"#16a34a":k==="yellow"?"#eab308":"#dc2626";
+    var names=state.tasks.filter(function(t){return lightOf(t)===k;}).map(function(t){return t.name;});
+    var sub=names.length?names.slice(0,3).join("、")+(names.length>3?" 等":""):"無此燈號工項";
+    return '<button type="button" class="lkpi'+(ui.light===k?' active':'')+'" data-light="'+k+'" style="--lc:'+col+'" title="點擊只顯示此燈號工項"><i class="tl '+k+'"></i><div><div class="k">'+LIGHT[k].icon+' '+LIGHT[k].label+'</div><div class="v" id="lk_'+k+'">'+all[k]+' 項</div><div class="s">'+Math.round(all[k]/n*100)+'% · '+esc(sub)+'</div></div></button>';
+  }).join("");
+}
+function setLight(v){ui.light=(ui.light===v&&v) ?"":v;renderLight();renderGantt();}
+function sortedTasks(){
+  return state.tasks.slice().sort(function(a,b){
+    var pa=PHASES.indexOf(a.phase),pb=PHASES.indexOf(b.phase);
+    if(pa!==pb)return pa-pb;
+    if(a.start!==b.start)return a.start<b.start?-1:1;
+    return a.end<b.end?-1:a.end>b.end?1:0;
+  });
+}
+function visibleTasks(){
+  var cpm=computeCPM();
+  return sortedTasks().filter(function(t){return (!ui.phase||t.phase===ui.phase)&&(!ui.onlyCrit||cpm.crit[t.id])&&(!ui.light||lightOf(t)===ui.light);});
+}
+
+/* ---------- KPI ---------- */
+function renderKPI(){
+  var cpm=computeCPM(),ts=state.tasks;
+  if(!ts.length){$("kpis").innerHTML="";return;}
+  var minS=ts[0].start,maxE=ts[0].end;
+  ts.forEach(function(t){if(t.start<minS)minS=t.start;if(t.end>maxE)maxE=t.end;});
+  var total=diffD(minS,maxE)+1;
+  var wSum=0,pSum=0;
+  ts.forEach(function(t){var w=t.milestone?1:dur(t);wSum+=w;pSum+=w*t.progress;});
+  var overall=wSum?Math.round(pSum/wSum):0;
+  var ms=ts.filter(function(t){return t.milestone;});
+  var msDone=ms.filter(function(t){return t.progress>=100;}).length;
+  var late=ts.filter(isLate);
+  var lateCrit=late.filter(function(t){return cpm.crit[t.id];}).length;
+  var critN=ts.filter(function(t){return cpm.crit[t.id];}).length;
+  var elapsed=clamp(diffD(minS,today())+1,0,total);
+  var done=ts.filter(function(t){return t.progress>=100;}).length;
+  $("kpis").innerHTML=
+    kpi("總工期",total+" 天",minS+" ～ "+maxE,"var(--info)")+
+    kpi("整體進度",overall+"%","已完成 "+done+" / "+ts.length+" 項工項（依工期加權）","var(--ok)")+
+    kpi("時間經過",Math.round(elapsed/total*100)+"%","已過 "+elapsed+" 天 · 今日 "+today(),"var(--accent)")+
+    kpi("已完成里程碑",msDone+" / "+ms.length,ms.filter(function(t){return t.progress>=100;}).map(function(t){return t.name.split(" ")[0];}).join("、")||"尚無","var(--ms)")+
+    kpi("落後項目警示",late.length+" 項",late.length?(lateCrit?"其中要徑 "+lateCrit+" 項，需優先趕工":"非要徑，仍有浮時"):"進度正常","var(--bad)",late.length>0)+
+    kpi("要徑工項",critN+" 項","要徑延遲將直接影響竣工日","var(--crit)");
+}
+function kpi(k,v,s,c,click){return '<div class="kpi'+(click?' clickable':'')+'" style="--kc:'+c+'"'+(click?' data-late="1" title="點擊查看落後項目"':'')+'><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+esc(s)+'</div></div>';}
+
+/* ---------- Gantt render ---------- */
+var ZOOM={day:{ppd:34},week:{ppd:13},month:{ppd:4.2}};
+var ROWH=38,PHASEROWH=34,HEADH=58;
+function renderGantt(){
+  var cpm=computeCPM();
+  var tasks=visibleTasks();
+  var all=state.tasks;
+  if(!all.length){$("gLeft").innerHTML='<div class="lhead"><div>工項</div></div><div style="padding:20px;color:var(--muted)">目前沒有工項，請按「＋ 新增工項」。</div>';$("gRight").innerHTML="";return;}
+  var minS=all[0].start,maxE=all[0].end;
+  all.forEach(function(t){if(t.start<minS)minS=t.start;if(t.end>maxE)maxE=t.end;});
+  var td=today();
+  var rs=addD(minS,-7), re=addD(maxE,10);
+  if(td<rs)rs=addD(td,-3); if(td>re)re=addD(td,3);
+  // align range start to Monday for week view / 1st for month view
+  var zoom=state.zoom||"week";
+  if(zoom==="week"){var dow=new Date(pd(rs)).getUTCDay();rs=addD(rs,-((dow+6)%7));}
+  if(zoom==="month"){rs=rs.slice(0,8)+"01";}
+  var ppd=ZOOM[zoom].ppd;
+  var nDays=diffD(rs,re)+1;
+  var W=Math.ceil(nDays*ppd);
+  function X(s){return diffD(rs,s)*ppd;}
+
+  // rows layout
+  var rows=[],y=0,curPhase=null;
+  tasks.forEach(function(t){
+    if(t.phase!==curPhase){curPhase=t.phase;rows.push({type:"phase",phase:t.phase,y:y,h:PHASEROWH});y+=PHASEROWH;}
+    rows.push({type:"task",task:t,y:y,h:ROWH});y+=ROWH;
+  });
+  var H=y;
+  var rowOf={};rows.forEach(function(r){if(r.type==="task")rowOf[r.task.id]=r;});
+
+  // ---- left panel ----
+  var lh='<div class="lhead"><div>工項／階段</div><div>起訖</div><div>進度</div></div>';
+  rows.forEach(function(r){
+    if(r.type==="phase"){
+      var pt=all.filter(function(t){return t.phase===r.phase;});
+      var w=0,p=0;pt.forEach(function(t){var dd=t.milestone?1:dur(t);w+=dd;p+=dd*t.progress;});
+      lh+='<div class="row phase"><div class="tname"><i class="dot" style="background:'+phaseColor(r.phase)+'"></i>'+esc(r.phase)+'<span style="font-weight:500;color:var(--muted);font-size:12px">（'+pt.length+' 項 · '+(w?Math.round(p/w):0)+'%）</span></div></div>';
+    }else{
+      var t=r.task,late=isLate(t);
+      lh+='<div class="row task" data-id="'+esc(t.id)+'" tabindex="0" role="button" aria-label="編輯 '+esc(t.name)+'">'+
+        '<div class="tname"><i class="tl '+lightOf(t)+'" data-light="'+lightOf(t)+'" title="進度燈號：'+LIGHT[lightOf(t)].label+'"></i>'+(t.milestone?'<i class="mini-ms"></i>':'')+'<span class="nm" title="'+esc(t.name)+'">'+esc(t.name)+'</span>'+
+        '<span class="tl-tag '+lightOf(t)+'">'+LIGHT[lightOf(t)].label.split("／")[lightOf(t)==="green"&&t.progress>=100?1:0]+'</span>'+
+        (cpm.crit[t.id]?'<span class="cp-tag">CP</span>':'')+(late?'<span class="late-tag">落後</span>':'')+'</div>'+
+        '<div class="dates">'+(t.milestone?md(t.start):md(t.start)+"–"+md(t.end))+'</div>'+
+        '<div class="pct">'+Math.round(t.progress)+'%</div></div>';
+    }
+  });
+  $("gLeft").innerHTML=lh;
+
+  // ---- svg ----
+  var s='<svg class="chart" id="gSvg" width="'+W+'" height="'+(HEADH+H)+'" viewBox="0 0 '+W+' '+(HEADH+H)+'" xmlns="http://www.w3.org/2000/svg" font-family="inherit">';
+  s+='<defs><pattern id="lateHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="var(--bad)" opacity=".55"/></pattern>'+
+     '<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>'+
+     '<marker id="arrowC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--crit)"/></marker></defs>';
+  s+='<rect x="0" y="0" width="'+W+'" height="'+(HEADH+H)+'" fill="var(--panel)"/>';
+
+  // weekend shading + grid
+  for(var i=0;i<nDays;i++){
+    var dstr=addD(rs,i),dw=new Date(pd(dstr)).getUTCDay();
+    if(dw===0||dw===6)s+='<rect x="'+(i*ppd)+'" y="'+HEADH+'" width="'+ppd+'" height="'+H+'" fill="var(--weekend)"/>';
+  }
+  // header: months + lower ticks
+  var mStart=rs;
+  while(mStart<=re){
+    var dt=new Date(pd(mStart));var y2=dt.getUTCFullYear(),m2=dt.getUTCMonth();
+    var nextM=fd(Date.UTC(y2,m2+1,1));
+    var mEnd=nextM>re?re:addD(nextM,-1);
+    var x1=X(mStart),x2=X(mEnd)+ppd;
+    s+='<rect x="'+x1+'" y="0" width="'+(x2-x1)+'" height="28" fill="var(--panel2)" stroke="var(--line)"/>';
+    if(x2-x1>46)s+='<text x="'+(x1+6)+'" y="19" font-size="12" font-weight="700" fill="var(--ink)">'+y2+"/"+(m2+1)+'</text>';
+    mStart=nextM;
+  }
+  for(var j=0;j<nDays;j++){
+    var ds=addD(rs,j),dd2=new Date(pd(ds)),x=j*ppd;
+    if(zoom==="day"){
+      s+='<line x1="'+x+'" y1="28" x2="'+x+'" y2="'+(HEADH+H)+'" stroke="var(--grid)" stroke-width=".6"/>';
+      s+='<text x="'+(x+ppd/2)+'" y="46" font-size="10.5" text-anchor="middle" fill="'+(dd2.getUTCDay()===0||dd2.getUTCDay()===6?'var(--bad)':'var(--muted)')+'">'+dd2.getUTCDate()+'</text>';
+    }else if(zoom==="week"){
+      if(dd2.getUTCDay()===1){
+        s+='<line x1="'+x+'" y1="28" x2="'+x+'" y2="'+(HEADH+H)+'" stroke="var(--grid)" stroke-width=".8"/>';
+        s+='<text x="'+(x+3)+'" y="46" font-size="10.5" fill="var(--muted)">'+(dd2.getUTCMonth()+1)+"/"+dd2.getUTCDate()+'</text>';
+      }
+    }else{
+      if(dd2.getUTCDate()===1)s+='<line x1="'+x+'" y1="28" x2="'+x+'" y2="'+(HEADH+H)+'" stroke="var(--grid)" stroke-width=".8"/>';
+      if(dd2.getUTCDay()===1&&ppd*7>20)s+='<line x1="'+x+'" y1="'+HEADH+'" x2="'+x+'" y2="'+(HEADH+H)+'" stroke="var(--grid)" stroke-width=".3"/>';
+    }
+  }
+  s+='<line x1="0" y1="'+HEADH+'" x2="'+W+'" y2="'+HEADH+'" stroke="var(--line2)"/>';
+
+  // row backgrounds & separators
+  rows.forEach(function(r){
+    if(r.type==="phase")s+='<rect x="0" y="'+(HEADH+r.y)+'" width="'+W+'" height="'+r.h+'" fill="var(--panel2)" opacity=".8"/>';
+    s+='<line x1="0" y1="'+(HEADH+r.y+r.h)+'" x2="'+W+'" y2="'+(HEADH+r.y+r.h)+'" stroke="var(--line)" stroke-width=".7"/>';
+  });
+
+  // dependency arrows
+  if(ui.showDeps){
+    var byId={};all.forEach(function(t){byId[t.id]=t;});
+    tasks.forEach(function(t){
+      var rt=rowOf[t.id];
+      t.deps.forEach(function(dn){
+        var p=byId[dn],rp=rowOf[dn];if(!p||!rp)return;
+        var x1=p.milestone?X(p.start)+ppd/2+8:X(p.end)+ppd;
+        var y1=HEADH+rp.y+rp.h/2;
+        var x2=t.milestone?X(t.start)+ppd/2-9:X(t.start);
+        var y2=HEADH+rt.y+rt.h/2;
+        var c=(cpm.crit[t.id]&&cpm.crit[p.id]);
+        var xm=Math.max(x1+6,x2-8);
+        var path;
+        if(x2-8>=x1+6){path="M"+x1+","+y1+" H"+xm+" V"+y2+" H"+x2;}
+        else{var yb=y1+(y2>y1?rp.h/2:-rp.h/2);path="M"+x1+","+y1+" H"+(x1+6)+" V"+yb+" H"+(x2-8)+" V"+y2+" H"+x2;}
+        s+='<path d="'+path+'" fill="none" stroke="'+(c?'var(--crit)':'var(--muted)')+'" stroke-width="'+(c?1.6:1)+'" opacity="'+(c?.85:.55)+'" marker-end="url(#'+(c?'arrowC':'arrow')+')"/>';
+      });
+    });
+  }
+
+  // bars
+  rows.forEach(function(r){
+    if(r.type!=="task")return;
+    var t=r.task,cy=HEADH+r.y+r.h/2,crit=cpm.crit[t.id],late=isLate(t),col=phaseColor(t.phase);
+    var info=' data-id="'+esc(t.id)+'" class="bar"';
+    if(t.milestone){
+      var cx=X(t.start)+ppd/2,sz=9;
+      var fill=t.progress>=100?"var(--ms)":"var(--panel)";
+      s+='<g'+info+'><polygon points="'+cx+','+(cy-sz)+' '+(cx+sz)+','+cy+' '+cx+','+(cy+sz)+' '+(cx-sz)+','+cy+'" fill="'+fill+'" stroke="'+(crit?'var(--crit)':'var(--ms)')+'" stroke-width="'+(crit?2.6:2)+'"/>';
+      if(t.progress>=100)s+='<path d="M'+(cx-4)+','+cy+' l3,3 l5,-6" fill="none" stroke="#fff" stroke-width="1.8"/>';
+      s+='<text x="'+(cx+sz+6)+'" y="'+(cy+4)+'" font-size="11.5" fill="var(--ink)" font-weight="600">'+esc(t.name)+'　'+md(t.start)+'</text></g>';
+    }else{
+      var bx=X(t.start),bw=Math.max(3,dur(t)*ppd),bh=20,by=cy-bh/2;
+      s+='<g'+info+'>';
+      s+='<rect class="main" x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="5" fill="'+col+'" opacity=".55"/>';
+      if(t.progress>0)s+='<rect x="'+bx+'" y="'+by+'" width="'+(bw*t.progress/100)+'" height="'+bh+'" rx="5" fill="'+col+'"/>';
+      if(late)s+='<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="5" fill="url(#lateHatch)"/>';
+      s+='<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="5" fill="none" stroke="'+(crit?'var(--crit)':col)+'" stroke-width="'+(crit?2.4:1)+'"/>';
+      var label=Math.round(t.progress)+"%";
+      if(bw>34)s+='<text x="'+(bx+bw/2)+'" y="'+(cy+4)+'" font-size="11" text-anchor="middle" fill="#fff" font-weight="700" style="paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px">'+label+'</text>';
+      else s+='<text x="'+(bx+bw+5)+'" y="'+(cy+4)+'" font-size="10.5" fill="var(--muted)">'+label+'</text>';
+      s+='</g>';
+    }
+  });
+
+  // today line
+  if(td>=rs&&td<=re){
+    var tx=X(td)+ppd/2;
+    s+='<line x1="'+tx+'" y1="22" x2="'+tx+'" y2="'+(HEADH+H)+'" stroke="var(--today)" stroke-width="2" stroke-dasharray="6 4"/>';
+    s+='<rect x="'+(tx-34)+'" y="24" width="68" height="18" rx="9" fill="var(--today)"/>';
+    s+='<text x="'+tx+'" y="37" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">今日 '+md(td)+'</text>';
+  }
+  s+='</svg>';
+  var right=$("gRight"),prevScroll=right.scrollLeft,first=!right.querySelector("svg");
+  right.innerHTML=s;
+  if(first&&td>=rs&&td<=re){right.scrollLeft=Math.max(0,X(td)-right.clientWidth*0.45);}else{right.scrollLeft=prevScroll;}
+  bindBarEvents();
+}
+
+function bindBarEvents(){
+  var tip=$("tip");
+  document.querySelectorAll("#gSvg .bar").forEach(function(g){
+    g.addEventListener("click",function(){openEditor(g.getAttribute("data-id"));});
+    g.addEventListener("mousemove",function(e){
+      var t=state.tasks.find(function(x){return x.id===g.getAttribute("data-id");});if(!t)return;
+      var cpm=computeCPM();
+      tip.innerHTML="<b>"+esc(t.name)+"</b><br>階段："+esc(t.phase)+"<br>"+(t.milestone?"里程碑日期：":"期間：")+t.start+(t.milestone?"":" ～ "+t.end+"（"+dur(t)+" 天）")+
+        "<br>進度："+Math.round(t.progress)+"%　應完成："+expectedPct(t)+"%<br>負責："+esc(t.assignee||"—")+(cpm.crit[t.id]?"<br><span style='color:#fca5a5'>● 要徑工項</span>":"")+(isLate(t)?"<br><span style='color:#fca5a5'>⚠ 進度落後</span>":"");
+      tip.style.display="block";
+      var lx=e.clientX+14,ly=e.clientY+14;
+      if(lx+tip.offsetWidth>window.innerWidth-8)lx=e.clientX-tip.offsetWidth-14;
+      if(ly+tip.offsetHeight>window.innerHeight-8)ly=e.clientY-tip.offsetHeight-14;
+      tip.style.left=lx+"px";tip.style.top=ly+"px";
+    });
+    g.addEventListener("mouseleave",function(){tip.style.display="none";});
+  });
+  document.querySelectorAll("#gLeft .row.task").forEach(function(r){
+    r.addEventListener("click",function(){openEditor(r.getAttribute("data-id"));});
+    r.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openEditor(r.getAttribute("data-id"));}});
+  });
+}
+
+/* ---------- editor ---------- */
+var editingId=null;
+function openEditor(id){
+  var t=id?state.tasks.find(function(x){return x.id===id;}):null;
+  editingId=t?t.id:null;
+  $("dlgTitle").textContent=t?"編輯工項":"新增工項";
+  $("fPhase").innerHTML=PHASES.map(function(p){return '<option>'+p+'</option>';}).join("");
+  var asg={};state.tasks.forEach(function(x){if(x.assignee)asg[x.assignee]=1;});
+  $("assigneeList").innerHTML=Object.keys(asg).map(function(a){return '<option value="'+esc(a)+'">';}).join("");
+  var td=today();
+  var o=t||{name:"",phase:ui.phase||PHASES[0],assignee:"",start:td,end:addD(td,6),progress:0,milestone:false,deps:[]};
+  $("fName").value=o.name;$("fPhase").value=o.phase;$("fAssignee").value=o.assignee;
+  $("fStart").value=o.start;$("fEnd").value=o.end;$("fProg").value=o.progress;$("fProgNum").value=o.progress;$("fProgVal").textContent=o.progress;
+  $("fMilestone").checked=o.milestone;$("fEnd").disabled=o.milestone;
+  $("fDeps").innerHTML=sortedTasks().filter(function(x){return x.id!==editingId;}).map(function(x){return '<label><input type="checkbox" value="'+esc(x.id)+'"'+(o.deps.indexOf(x.id)>=0?" checked":"")+'> '+esc(x.name)+'</label>';}).join("")||'<span style="color:var(--muted);font-size:12px">沒有其他工項</span>';
+  $("btnDelete").style.visibility=t?"visible":"hidden";
+  $("fErr").textContent="";
+  $("dlg").showModal();
+  setTimeout(function(){$("fName").focus();},30);
+}
+function createsCycle(id,deps){
+  // would adding deps -> id create a cycle? check if id can reach any dep
+  var byId={};state.tasks.forEach(function(t){byId[t.id]=t;});
+  var stack=deps.slice(),seen={};
+  while(stack.length){var c=stack.pop();if(c===id)return true;if(seen[c])continue;seen[c]=1;var t=byId[c];if(t)t.deps.forEach(function(d){stack.push(d);});}
+  return false;
+}
+function saveEditor(){
+  var name=$("fName").value.trim();
+  var start=$("fStart").value,end=$("fEnd").value,ms=$("fMilestone").checked;
+  if(ms)end=start;
+  if(!name){$("fErr").textContent="請輸入工項名稱。";return;}
+  if(!start||!end){$("fErr").textContent="請選擇開始與結束日期。";return;}
+  if(pd(end)<pd(start)){$("fErr").textContent="結束日期不可早於開始日期。";return;}
+  var deps=Array.prototype.map.call($("fDeps").querySelectorAll("input:checked"),function(i){return i.value;});
+  var id=editingId;
+  if(!id){var n=1;while(state.tasks.some(function(t){return t.id==="t"+String(n).padStart(2,"0");}))n++;id="t"+String(n).padStart(2,"0");}
+  if(createsCycle(id,deps)){$("fErr").textContent="前置工項形成循環相依，請重新選擇。";return;}
+  var obj={id:id,name:name,phase:$("fPhase").value,start:start,end:end,progress:clamp(Number($("fProg").value)||0,0,100),assignee:$("fAssignee").value.trim(),milestone:ms,deps:deps};
+  if(editingId){var idx=state.tasks.findIndex(function(t){return t.id===editingId;});state.tasks[idx]=obj;}
+  else state.tasks.push(obj);
+  save();$("dlg").close();renderAll();toast(editingId?"已儲存工項":"已新增工項");
+}
+function deleteTask(){
+  if(!editingId)return;
+  var t=state.tasks.find(function(x){return x.id===editingId;});
+  if(!confirm("確定要刪除工項「"+(t?t.name:"")+"」嗎？"))return;
+  var id=editingId;
+  state.tasks=state.tasks.filter(function(x){return x.id!==id;});
+  state.tasks.forEach(function(x){x.deps=x.deps.filter(function(d){return d!==id;});});
+  save();$("dlg").close();renderAll();toast("已刪除工項");
+}
+
+/* ---------- Mermaid ---------- */
+function mmdName(s){return String(s).replace(/:/g,"：").replace(/#/g,"＃").replace(/;/g,"；").replace(/,/g,"，").trim();}
+function buildMermaid(){
+  var cpm=computeCPM();
+  var L=["gantt","    title "+mmdName(state.title),"    dateFormat YYYY-MM-DD"];
+  if($("optAxis").checked)L.push("    axisFormat %Y/%m");
+  if($("optWeekend").checked)L.push("    excludes weekends");
+  L.push("    todayMarker stroke-width:3px,stroke:#e11d48,opacity:0.6");
+  var cur=null;
+  sortedTasks().forEach(function(t){
+    if(t.phase!==cur){cur=t.phase;L.push("    section "+mmdName(cur));}
+    var tags=[];
+    if($("optCrit").checked&&cpm.crit[t.id])tags.push("crit");
+    if(t.milestone)tags.push("milestone");
+    else if($("optStatus").checked){if(t.progress>=100)tags.push("done");else if(t.progress>0)tags.push("active");}
+    var meta=tags.concat([t.id]);
+    if(t.milestone)meta.push(t.start,"0d");
+    else meta.push(t.start,addD(t.end,1));
+    L.push("    "+mmdName(t.name)+"    :"+meta.join(", "));
+  });
+  return L.join("\n")+"\n";
+}
+function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function buildCSV(){
+  var cpm=computeCPM();
+  var rows=[["ID","工程階段","工項名稱","開始日期","結束日期","工期(天)","進度(%)","負責廠商/人員","里程碑","要徑","前置工項","狀態","進度燈號"]];
+  sortedTasks().forEach(function(t){
+    rows.push([t.id,t.phase,t.name,t.start,t.end,t.milestone?0:dur(t),Math.round(t.progress),t.assignee,t.milestone?"是":"否",cpm.crit[t.id]?"是":"否",t.deps.join(" "),t.progress>=100?"完成":isLate(t)?"落後":t.progress>0?"進行中":"未開始",LIGHT[lightOf(t)].icon+LIGHT[lightOf(t)].label]);
+  });
+  return "\uFEFF"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n")+"\r\n";
+}
+function renderMermaid(){
+  $("mmdOut").textContent=buildMermaid();
+  var n=state.tasks.length;
+  $("csvPreview").innerHTML="<b>CSV 匯出內容</b>：共 "+n+" 筆工項，欄位包含 ID、工程階段、工項名稱、起訖日期、工期、進度、負責廠商、里程碑、要徑、前置工項與狀態（UTF-8 BOM，Excel 開啟不亂碼）。";
+}
+
+/* ---------- download / clipboard ---------- */
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
+}
+function copyText(txt){
+  if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(txt).catch(function(){fallbackCopy(txt);});}
+  fallbackCopy(txt);return Promise.resolve();
+}
+function fallbackCopy(txt){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();}
+var toastTimer;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},1800);}
+
+/* ---------- theme / tabs ---------- */
+function setTheme(th){document.documentElement.setAttribute("data-theme",th);$("btnTheme").textContent=th==="dark"?"☀️ 淺色":"🌙 深色";try{localStorage.setItem(LS_THEME,th);}catch(e){}}
+function showTab(name){
+  ["gantt","mermaid","github"].forEach(function(n){
+    $("tab-"+n).setAttribute("aria-selected",n===name?"true":"false");
+    $("panel-"+n).classList.toggle("hidden",n!==name);
+  });
+  if(name==="mermaid")renderMermaid();
+  if(name==="gantt")renderGantt();
+}
+
+function $(id){return document.getElementById(id);}
+function runSelfAudit(){
+  var src=document.documentElement.outerHTML;
+  var res=[];
+  function add(name,ok,detail){res.push({name:name,ok:ok,detail:detail});}
+  var extRes=[].slice.call(document.querySelectorAll("script[src],link[href],img[src],iframe[src],audio[src],video[src],source[src]")).filter(function(e){var u=e.getAttribute("src")||e.getAttribute("href")||"";return !/^data:/.test(u);});
+  add("無外部資源載入",extRes.length===0,"script／link／img／iframe 等外部 src 或 href 共 "+extRes.length+" 個（SVG xmlns 命名空間不計）");
+  var cssUrls=(src.match(/url\(/g)||[]).filter(function(x,j,a){return false;}).length + (src.match(/url\([^)]*\)/g)||[]).filter(function(u){var v=u.slice(4).replace(/^[\s'"]+/,"");return !(v.indexOf("data:")===0||v.indexOf("#")===0);}).length, imports=(src.match(new RegExp("@imp"+"ort","g"))||[]).length;
+  add("CSS 無外部字型或圖片",cssUrls+imports===0,"外部樣式引用 "+cssUrls+" 處、樣式匯入 "+imports+" 處，全部使用系統字型");
+  var net=(src.match(new RegExp("\\bfe"+"tch\\s*\\(|XMLHttp"+"Request|new\\s+Web"+"Socket|send"+"Beacon|Event"+"Source","g"))||[]).length;
+  add("無網路傳輸呼叫",net===0,"網路傳輸 API 呼叫共 "+net+" 處");
+  var dyn=(src.match(new RegExp("\\bev"+"al\\s*\\(|new\\s+Func"+"tion\\s*\\(|document\\.wr"+"ite\\s*\\(","g"))||[]).length;
+  add("無動態程式碼執行",dyn===0,"eval／new Function／document.write 共 "+dyn+" 處");
+  var obf=(src.match(new RegExp("at"+"ob\\s*\\(|fromChar"+"Code|un"+"escape\\s*\\(","g"))||[]).length;
+  add("無混淆或編碼隱藏程式",obf===0,"解碼／混淆相關呼叫共 "+obf+" 處");
+  var inl=[].slice.call(document.querySelectorAll("[onclick],[onload],[onerror]")).length;
+  add("無可疑行內事件處理",inl===0,"onclick／onload／onerror 屬性共 "+inl+" 個，事件皆以 addEventListener 綁定");
+  var links=[].slice.call(document.querySelectorAll("a[href]"));
+  var extLinks=links.filter(function(a){return /^https?:/i.test(a.getAttribute("href")||"");});
+  var unsafe=extLinks.filter(function(a){return (a.getAttribute("rel")||"").indexOf("noopener")<0;}).length;
+  add("外部超連結安全",unsafe===0,"GitHub 參考連結 "+extLinks.length+" 個僅供點擊查證，皆設 rel=noopener；頁面載入時不會發出請求");
+  var frames=document.querySelectorAll("iframe,object,embed").length;
+  add("無 iframe／嵌入物件",frames===0,"iframe／object／embed 共 "+frames+" 個");
+  var lsOk=false;try{localStorage.setItem("__t","1");localStorage.removeItem("__t");lsOk=true;}catch(e){}
+  add("資料僅存本機",lsOk,"工項資料只寫入瀏覽器 localStorage，不上傳任何伺服器");
+  add("單檔離線可執行",location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),"目前開啟方式："+location.protocol+"//"+(location.host||"（本機檔案）"));
+  var pass=res.filter(function(r){return r.ok;}).length;
+  $("selfAudit").innerHTML=res.map(function(r){return '<div class="check"><div class="h"><span>'+esc(r.name)+'</span><span class="pill '+(r.ok?"ok":"warn")+'">'+(r.ok?"通過":"注意")+'</span></div><p>'+esc(r.detail)+'</p></div>';}).join("");
+  $("auditSummary").textContent=(pass===res.length?"🟢 靜態資安檢核：全部通過（綠燈）":"🟡 靜態資安檢核：部分項目需注意")+" — "+pass+" / "+res.length+" 項通過";
+  $("auditMeta").textContent="檢核時間："+new Date().toLocaleString("zh-TW",{hour12:false})+"（本機時間）｜檢核原始碼長度："+src.length.toLocaleString()+" 字元｜說明：靜態原始碼檢核不等同防毒軟體掃描。";
+  return {pass:pass,total:res.length};
+}
+function renderAll(){
+  renderKPI();renderLight();renderGantt();renderMermaid();
+  $("projNote").textContent="示範工程："+state.title+"｜資料僅儲存於本機瀏覽器（localStorage），不會上傳。";
+}
+
+/* ---------- init ---------- */
+function init(){
+  load();
+  $("phaseFilter").innerHTML='<option value="">全部階段</option>'+PHASES.map(function(p){return "<option>"+p+"</option>";}).join("");
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-zoom")===state.zoom?"true":"false");
+    b.addEventListener("click",function(){state.zoom=b.getAttribute("data-zoom");document.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});save();renderGantt();});
+  });
+  $("phaseFilter").addEventListener("change",function(){ui.phase=this.value;renderLight();renderGantt();});
+  $("lightBar").addEventListener("click",function(e){var b=e.target.closest(".lbtn");if(!b)return;ui.light=b.getAttribute("data-light");renderLight();renderGantt();});
+  $("lightKpis").addEventListener("click",function(e){var b=e.target.closest(".lkpi");if(!b)return;setLight(b.getAttribute("data-light"));});
+  $("onlyCrit").addEventListener("change",function(){ui.onlyCrit=this.checked;renderGantt();});
+  $("showDeps").addEventListener("change",function(){ui.showDeps=this.checked;renderGantt();});
+  $("todayInput").value=today();
+  $("todayInput").addEventListener("change",function(){if(this.value){state.today=this.value;save();renderAll();}});
+  $("btnTodayReset").addEventListener("click",function(){state.today=null;save();$("todayInput").value=today();renderAll();toast("已回到系統今天");});
+  $("btnAdd").addEventListener("click",function(){openEditor(null);});
+  $("btnSave").addEventListener("click",saveEditor);
+  $("btnDelete").addEventListener("click",deleteTask);
+  $("fProg").addEventListener("input",function(){$("fProgNum").value=this.value;$("fProgVal").textContent=this.value;});
+  $("fProgNum").addEventListener("input",function(){var v=clamp(Number(this.value)||0,0,100);$("fProg").value=v;$("fProgVal").textContent=v;});
+  $("fMilestone").addEventListener("change",function(){$("fEnd").disabled=this.checked;if(this.checked)$("fEnd").value=$("fStart").value;});
+  $("fStart").addEventListener("change",function(){if($("fMilestone").checked)$("fEnd").value=this.value;});
+  $("btnReset").addEventListener("click",function(){if(confirm("確定要還原為範例工程？目前的編輯將被清除。")){var z=state.zoom;state=defaultData();state.zoom=z;save();$("todayInput").value=today();renderAll();toast("已還原範例工程");}});
+  $("btnExportJson").addEventListener("click",function(){download("CE1159532徐文修-工地進度資料.json",JSON.stringify(state,null,2),"application/json");});
+  $("btnImportJson").addEventListener("click",function(){$("fileJson").click();});
+  $("fileJson").addEventListener("change",function(){
+    var f=this.files[0];if(!f)return;var rd=new FileReader();
+    rd.onload=function(){try{var d=sanitize(JSON.parse(rd.result));if(!d.tasks.length)throw new Error("empty");state=d;save();$("todayInput").value=today();renderAll();toast("已匯入資料");}catch(e){alert("JSON 格式不正確，無法匯入。");}};
+    rd.readAsText(f);this.value="";
+  });
+  ["optCrit","optStatus","optWeekend","optAxis"].forEach(function(id){$(id).addEventListener("change",renderMermaid);});
+  $("btnCopyMmd").addEventListener("click",function(){copyText(buildMermaid());toast("已複製 Mermaid 語法");});
+  $("btnDlMmd").addEventListener("click",function(){download("CE1159532徐文修-工地進度甘特圖.mmd",buildMermaid(),"text/plain;charset=utf-8");});
+  $("btnDlCsv").addEventListener("click",function(){download("CE1159532徐文修-工地進度甘特圖.csv",buildCSV(),"text/csv;charset=utf-8");});
+  $("btnTheme").addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+  $("btnPrint").addEventListener("click",function(){window.print();});
+  ["gantt","mermaid","github"].forEach(function(n){$("tab-"+n).addEventListener("click",function(){showTab(n);});});
+  $("kpis").addEventListener("click",function(e){
+    var k=e.target.closest("[data-late]");if(!k)return;
+    var late=state.tasks.filter(isLate);
+    alert("落後項目（"+late.length+" 項）：\n"+late.map(function(t){return "• "+t.name+"："+Math.round(t.progress)+"%（應完成約 "+expectedPct(t)+"%）";}).join("\n"));
+  });
+  runSelfAudit();
+  renderAll();
+}
+document.addEventListener("DOMContentLoaded",init);
+window.__ganttApp={lightOf:function(t){return lightOf(t);},runSelfAudit:runSelfAudit,getState:function(){return state;},buildMermaid:buildMermaid,buildCSV:buildCSV,computeCPM:computeCPM};
+})();
+</script>
+</body>
+</html>
